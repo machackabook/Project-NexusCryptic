@@ -1,0 +1,19 @@
+{
+  "schema":"adam-packages/v1",
+  "principle":"capability-detection-before-installation",
+  "required_core":["git","sh","python3"],
+  "recommended":["rg","find","sha256sum|shasum","curl","node","npm"],
+  "mathematics":["python","sympy","wolfram-runtime-capability"],
+  "rendering":["webgpu-capability","webgl2-capability"],
+  "android":["acode","termux"],
+  "optional_plugins":["AcodeX","Prettier","LSP-language-server"],
+  "platform_adapters":{
+    "termux":{"install":"pkg","paths":["$PREFIX/bin","$HOME"]},
+    "alpine-proot":{"install":"apk","paths":["$HOME"]},
+    "debian":{"install":"apt","paths":["$HOME","/mnt"]},
+    "macos":{"install":"brew-or-system","paths":["$HOME","/Volumes"]},
+    "windows":{"install":"winget-or-system","paths":["%USERPROFILE%"]}
+  },
+  "security":{"auto_install":false,"execute_unknown":false,"write_secrets":false,"scan_content_default":false},
+  "storage_search":{"roots":"discovered","max_depth":8,"allowlist_only":true,"exclude":["proc","sys","dev",".git/objects","node_modules","Android/data"]}
+}
