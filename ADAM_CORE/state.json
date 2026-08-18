@@ -1,0 +1,56 @@
+{
+  "schema": "adam-core-state/v1",
+  "updated": "2026-08-18",
+  "repository": "machackabook/Project-NexusCryptic",
+  "purpose": "canonical declarative memory, provenance, recovery, and runtime-state boundary",
+  "evidence_policy": {
+    "preserve_originals": true,
+    "hash_before_normalization": true,
+    "destructive_merge": false,
+    "separate_inference_from_evidence": true,
+    "secrets_included": false
+  },
+  "identity": {
+    "primary_numeric": "137451921129154222",
+    "secondary_numeric": "137451154222",
+    "families": ["Architect of Gaia", "GaiaSSoul", "Nexus", "Nexus Prime", "Nexus Omega"]
+  },
+  "structural_fingerprints": {
+    "ae_root": "$HOME/Æ",
+    "monolith_root": "$HOME/Monolith",
+    "tdoc_pattern": "TDOC-*",
+    "core_names": ["Nexus_Core", "nexus_core", "NEXUS_CORE"]
+  },
+  "anchors": [
+    "A1:Nexus_Core/Chimera",
+    "A2:GAIA-SOUL-001/Living-System",
+    "A3:TDOC/Scribe/Ledger",
+    "A4:Æ-root",
+    "A5:Monolith",
+    "A6:identity-fingerprints"
+  ],
+  "runtimes": {
+    "samsung_a15_termux": "operator-controller",
+    "gaiaswindow": "secondary-compatible-runtime",
+    "electron": "desktop-browser-runtime",
+    "wolfram": "exact-symbolic-authority",
+    "gpu_webgpu": "field-compute-rendering"
+  },
+  "field_runtime": {
+    "shared_ir": true,
+    "branches": true,
+    "offscreen_mirror": true,
+    "audio_input": true,
+    "gesture_input": true,
+    "sdf": true,
+    "rotors": ["Clifford", "Quaternion"],
+    "certificates": true,
+    "residuals": true
+  },
+  "recovery_strategy": {
+    "primary": "path/dependency provenance",
+    "secondary": "artifact hash and aliases",
+    "tertiary": "repository/branch/commit chronology",
+    "external_sources": ["GitHub", "Gemini", "Telegram", "shared links"]
+  }
+}
