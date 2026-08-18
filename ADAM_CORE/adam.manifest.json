@@ -1,0 +1,32 @@
+{
+  "schema": "adam-core-manifest/v2",
+  "origin": "0.0.0",
+  "codename": "ADAM",
+  "mode": "declarative-convergence",
+  "evidence_policy": {"preserve_originals":true,"hash_before_normalization":true,"destructive_merge":false,"secrets_included":false},
+  "identity": {"families":["Architect of Gaia","GaiaSSoul","Nexus","Nexus Prime","Nexus Omega"],"numeric_fingerprints":["137451921129154222","137451154222"]},
+  "path_fingerprints":["$HOME/Æ","$HOME/Monolith","Nexus_Core","TDOC-*","monolith-*"],
+  "runtimes": {
+    "termux":{"role":"operator-controller","adapter":"runtime.termux.sh"},
+    "acode":{"role":"mobile-ide","adapter":"runtime.acode.sh"},
+    "gaiaswindow":{"role":"secondary-runtime","adapter":"runtime.gaiaswindow.sh"},
+    "electron":{"role":"desktop-browser-runtime","adapter":"runtime.electron.sh"},
+    "wolfram":{"role":"exact-symbolic-authority","adapter":"runtime.wolfram.sh"},
+    "webgpu":{"role":"field-compute-render","adapter":"runtime.webgpu.js"}
+  },
+  "plugins": [
+    {"name":"provenance-index","stage":"inspect","enabled":true},
+    {"name":"path-recovery","stage":"recover","enabled":true},
+    {"name":"tdoc-index","stage":"recover","enabled":true},
+    {"name":"hash-catalog","stage":"verify","enabled":true},
+    {"name":"git-lineage","stage":"verify","enabled":true},
+    {"name":"field-solver","stage":"solve","enabled":true},
+    {"name":"field-renderer","stage":"render","enabled":true},
+    {"name":"acode-bridge","stage":"operator","enabled":true},
+    {"name":"self-evolution","stage":"propose","enabled":true,"auto_apply":false}
+  ],
+  "search_roots": {"default":true,"copy_content":false,"max_depth":8,"include_patterns":["Æ","Monolith","Nexus_Core","TDOC-*","monolith-*","adam*","nexus*","gaia*"],"exclude_patterns":["node_modules",".git/objects",".cache","Android/data","proc","sys","dev"]},
+  "workflow": {"pull":"inspect:index:verify:solve:render:report","push":"capture:verify:stage:commit:push","max_cycles":1,"loop_guard":"ADAM_CYCLE_ID"},
+  "field": {"ir":"shared-field-v1","math":["algebraic","diophantine","transcendental","exp-log","clifford","quaternion","differential-geometry","riemannian","sdf","neural-implicit","hash-grid"],"render":["triple-raymarch","offscreen-mirror","audio","gesture"],"certificates":true,"residuals":true},
+  "localization": {"default":"en-US","strategy":"Unicode-first","fallback":"en-US","source_format":"UTF-8"}
+}
