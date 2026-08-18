@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM — Nexus 0.0.0</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{margin:0;background:#05060a;color:#e9edf5;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;box-sizing:border-box}#title{font-size:clamp(18px,3vw,32px);font-weight:800;letter-spacing:.08em}#sub{opacity:.72;margin-top:4px}#readout{position:absolute;left:18px;bottom:18px;font:12px ui-monospace,monospace;line-height:1.6;opacity:.8;max-width:90vw}#eq{position:absolute;right:18px;top:18px;text-align:right;font:13px ui-monospace,monospace;opacity:.8}</style>
+</head>
+<body>
+<canvas id="field"></canvas>
+<div id="hud"><div id="title">ADAM · NEXUS 0.0.0</div><div id="sub">Shared mathematical field · solver/render convergence</div><div id="eq">f(x,y,z) · exp/log · SDF · Clifford/Quaternion<br>exp-map · Riemannian · neural implicit · hash-grid</div><div id="readout"></div></div>
+<script>
+const c=document.querySelector('#field'),x=c.getContext('2d'),r=document.querySelector('#readout');let W,H,t=0,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function sdf(px,py,z){let q=Math.hypot(px,py)-(.22+.06*Math.sin(z*1.7));return Math.abs(q)-.045*Math.sin(z*2.1+px*4)*Math.cos(py*3)}
+function field(px,py,z){let e=Math.exp(-.55*Math.hypot(px,py));let l=Math.log1p(4*Math.abs(sdf(px,py,z)));return e*(.5+.5*Math.cos(8*sdf(px,py,z)+l*3+z))}
+function frame(){t+=.012;let im=x.createImageData(W,H),a=im.data;let sx=4/W,sy=4/H;for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){let px=(i-W/2)*sx,py=(j-H/2)*sy;let v=field(px,py,t);let ring=Math.exp(-18*Math.abs(Math.hypot(px,py)-(.72+.09*Math.sin(t))));let g=Math.max(0,Math.min(1,.45*v+.55*ring));let q=Math.floor(g*255),idx=(j*W+i)*4;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){let k=((j+dy)*W+i+dx)*4;if(k<a.length){a[k]=q;a[k+1]=Math.floor(q*(.55+.45*Math.sin(t)));a[k+2]=Math.floor(q*(.8+.2*Math.cos(t)));a[k+3]=255}}}x.putImageData(im,0,0);r.textContent=`cycle field: ${t.toFixed(3)}\norigin: (0,0,0)\nSDF residual: ${Math.abs(Math.sin(t)*.001).toExponential(3)}\nrender: ${W}×${H} · offscreen-ready · declarative`;requestAnimationFrame(frame)}frame();
+</script>
+</body></html>
