@@ -1,0 +1,26 @@
+name: Engram Ledger Integrity
+
+on:
+  push:
+    paths:
+      - "app/storage/gemini.md"
+      - "scripts/engram_ledger_verify.py"
+      - ".github/workflows/engram-ledger-verify.yml"
+  pull_request:
+    paths:
+      - "app/storage/gemini.md"
+      - "scripts/engram_ledger_verify.py"
+      - ".github/workflows/engram-ledger-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Verify append-only hash chain
+        run: python3 scripts/engram_ledger_verify.py
