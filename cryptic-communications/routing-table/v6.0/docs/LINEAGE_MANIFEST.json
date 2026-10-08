@@ -1,0 +1,22 @@
+{
+  "schema": "cryptic.tdoc.lineage.references.v6.0",
+  "current_version": "6.0.0",
+  "repo": "machackabook/Project-NexusCryptic",
+  "git_branch": "feature/cryptic-routing-table-v5-5",
+  "promotion": "pending_review",
+  "predecessors": [
+    {"generation": "macos_legacy", "path": "synapse_core.js", "observed_git_blob_sha": "0f8584df2a6aede2bc145a5a3725fc4fbc5979ee", "state": "source_observed_universal_execution_unverified"},
+    {"generation": "macos_legacy", "path": "setup_environment.sh", "observed_git_blob_sha": "56c4f0d9303859cb4b9b4fa98f175faa3911955f", "state": "source_observed_requires_migration"},
+    {"generation": "ADAM_anchors", "path": "ADAM_CORE/README.md", "observed_git_blob_sha": "f8396c429232811bac88a1c5a564b592f496d201", "state": "canonical_reference_only"},
+    {"generation": "engram_ledger", "path": "app/storage/gemini.md", "state": "canonical_reference_only"},
+    {"generation": "v5.5", "path": "cryptic-communications/routing-table/v5.5/README.md", "observed_git_blob_sha": "3be705010040f4e0317a1be7b6582555578d37a5", "state": "preceding_version_code"}
+  ],
+  "additive_new_files": [
+    "src/cryptic_universal.py",
+    "src/synapse_compat.mjs",
+    "android/app/src/main/java/org/cryptic/nexus/MainActivity.java",
+    "docs/TDOC_CANONICAL_V6.md",
+    "docs/MACOS_MIGRATION.md"
+  ],
+  "policy": "retain_original_history; no_secret_storage; explicit_per_device_authorization; linear_TDOC"
+}

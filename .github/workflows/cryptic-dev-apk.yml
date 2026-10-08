@@ -1,0 +1,39 @@
+name: CRYPTIC v6.0 DEV APK
+on:
+  push:
+    branches:
+      - feature/cryptic-routing-table-v5-5
+    paths:
+      - 'cryptic-communications/routing-table/v6.0/android/**'
+      - '.github/workflows/cryptic-dev-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            cryptic-communications/routing-table/v6.0
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build unsigned-release-free debug APK
+        working-directory: cryptic-communications/routing-table/v6.0/android
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Publish debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cryptic-bridge-v6.0-debug-apk
+          path: cryptic-communications/routing-table/v6.0/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
