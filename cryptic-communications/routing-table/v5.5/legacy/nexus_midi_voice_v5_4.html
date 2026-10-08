@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS MIDI / Voice Assistance v5.4</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#05080c;color:#e7f8fd}body{max-width:780px;margin:0 auto;padding:22px;line-height:1.55}
+main{padding:18px;border:1px solid #1c5565;border-radius:14px;background:#0c161e}h1{color:#50ddee;font-size:1.5rem}
+button,input,textarea{font:inherit}button{background:#103b49;color:#eaffff;border:1px solid #44a9ba;border-radius:9px;padding:10px;margin:4px;cursor:pointer}
+button:hover{background:#186073}input,textarea{background:#111c28;color:#fff;border:1px solid #517281;padding:9px;border-radius:8px;max-width:95%}
+textarea{display:block;width:94%;height:70px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#070d12;padding:12px;border-radius:8px}
+small{color:#b7c7d3}a{color:#74e1ed}
+</style></head><body><main>
+<h1>◈ NEXUS MIDI • Speech • Ledger</h1>
+<p>USB MIDI input is optional. This page does not open sockets, execute commands, or enable USB debugging. MIDI events only trigger spoken assistance and local audit records.</p>
+<p><button id="midi">Connect USB MIDI</button><button id="demo">Speak Assistance</button><button id="halt">Silence</button></p>
+<p><label>Speak your text:</label><textarea id="utterance">NEXUS assistance is ready. No remote action was taken.</textarea><button id="speak">Speak Text</button></p>
+<p><button id="exportMidi">Export recorded .mid</button><button id="exportJson">Export ledger .json</button></p>
+<small>USB keyboard mapping: note 60=status request, 62=route diagnostics request, 64=workspaces request, 65=imaging approval reminder, 67=network safety reminder. Speech is device-side; .mid records note events, not a voice recording.</small>
+<h2>Actual session state</h2><pre id="state">Waiting for user input.</pre>
+<h2>Event ledger</h2><pre id="log">No events.</pre>
+</main><script>
+'use strict';
+const by=id=>document.getElementById(id);
+const mapping={60:'Status check requested; consult NEXUS diagnostic report.',62:'Route diagnostics requested; verify both Tailscale nodes.',64:'Workspace report requested; inspect Google Drive permissions.',65:'Imaging requires a verified backup and physical approval.',67:'Do not expose debugging or PXE services to the public internet.'};
+const entries=[],notes=[];
+function add(type,detail){entries.push({at:new Date().toISOString(),type,detail:String(detail).slice(0,400)});by('log').textContent=entries.slice(-16).map(x=>`${x.at} ${x.type}: ${x.detail}`).join('\n')||'No events.';}
+function status(s){by('state').textContent=s;}
+function speak(text){if(!('speechSynthesis' in window)){status('Speech synthesis not supported by this browser.');return;}speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(String(text).slice(0,800));v.lang='en-US';v.rate=1;v.pitch=1;v.onerror=e=>status('Speech error: '+e.error);speechSynthesis.speak(v);add('speech',text);}
+function onMidi(ev){const bytes=Array.from(ev.data||[]);if(bytes.length<3||((bytes[0]&0xf0)!==0x90)||bytes[2]===0)return;const note=bytes[1];notes.push(note);add('midi-note',note);if(mapping[note])speak(mapping[note]);else status('Received note '+note+' (unmapped).');}
+by('midi').onclick=async()=>{if(!window.isSecureContext){status('Web MIDI requires a secure browser context (HTTPS or localhost).');return;}if(!navigator.requestMIDIAccess){status('Web MIDI unavailable on this OS/browser.');return;}try{const m=await navigator.requestMIDIAccess({sysex:false});const hook=()=>{const ports=[...m.inputs.values()];ports.forEach(i=>i.onmidimessage=onMidi);status('Connected MIDI inputs: '+(ports.map(i=>i.name).join(', ')||'none exposed to ChromeOS'));};m.onstatechange=hook;hook();add('device','Permission granted; standard MIDI only, no SysEx');}catch(e){status('MIDI not connected: '+e.message);}};
+by('demo').onclick=()=>speak('NEXUS voice interface responding locally.');
+by('speak').onclick=()=>speak(by('utterance').value);
+by('halt').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();add('operator','Speech stopped');};
+function download(bytes,name,type){const u=URL.createObjectURL(new Blob([bytes],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const be=(n,len)=>Array.from({length:len},(_,i)=>(n>>((len-i-1)*8))&255);
+function varlen(value){let a=[value&127];while(value>>=7)a.unshift((value&127)|128);return a;}
+by('exportMidi').onclick=()=>{const track=[0,255,81,3,7,161,32];for(const n of notes){track.push(...varlen(0),0x90,n,96,...varlen(240),0x80,n,0);}track.push(0,255,47,0);const bytes=new Uint8Array([...new TextEncoder().encode('MThd'),0,0,0,6,0,0,0,1,1,224,...new TextEncoder().encode('MTrk'),...be(track.length,4),...track]);download(bytes,'nexus_midi_'+Date.now()+'.mid','audio/midi');add('export','.mid notes='+notes.length);};
+by('exportJson').onclick=()=>{download(JSON.stringify({protocol:'NEXUS-V5.4',created:new Date().toISOString(),events:entries},null,2),'nexus_voice_ledger_'+Date.now()+'.json','application/json');};
+status('Secure context: '+window.isSecureContext+'; MIDI supported: '+Boolean(navigator.requestMIDIAccess)+'; speech supported: '+Boolean(window.speechSynthesis));
+</script></body></html>
