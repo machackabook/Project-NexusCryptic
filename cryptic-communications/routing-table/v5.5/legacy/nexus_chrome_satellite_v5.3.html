@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS Chrome Satellite v5.3</title>
+<style>
+:root{color-scheme:dark;--bg:#05070c;--panel:#0e1521;--line:#294056;--cyan:#6de8ed;--gold:#e6bc76;--sub:#9baec3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#17304b 0,transparent 48%),var(--bg);color:#e5f3ff;font:15px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,38px);margin:0;color:var(--cyan);letter-spacing:.04em}h2{font-size:17px;margin:0 0 12px;color:var(--gold)}p{line-height:1.5;color:var(--sub)}.eyebrow{color:var(--gold);font:12px monospace;letter-spacing:.14em}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.card{background:linear-gradient(145deg,#111c29,#0a101a);border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0}.card p{margin:7px 0}label{color:var(--sub);font-size:13px;display:block;margin:12px 0 5px}button,select,textarea,input{font:inherit}button{background:#17344a;color:#e5f9ff;border:1px solid #417188;border-radius:9px;padding:10px 12px;cursor:pointer;margin:4px 5px 4px 0}button:hover{background:#22506a}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan)}select,textarea{width:100%;color:#e5f3ff;background:#090f19;border:1px solid #39526c;border-radius:8px;padding:10px}textarea{min-height:100px;resize:vertical}code,.mono{font:12px ui-monospace,monospace;color:#91dcef;overflow-wrap:anywhere}.status{display:inline-block;color:var(--gold);border:1px solid #5f5445;padding:4px 9px;border-radius:30px;font:12px monospace}.gridlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px}.links button{text-align:left;width:100%;font:13px monospace}.small{font-size:12px}#events{max-height:165px;overflow:auto;padding-left:20px;font:12px monospace;color:#b7c8d9}footer{color:var(--sub);font-size:12px;padding:16px 0}a{color:var(--cyan)}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">◈ NEXUS · CHROMEOS / ANDROID · TDOC 5.3</div><h1>HOME SATELLITE WORKSPACE</h1><p>ChromeOS-native file handoff • explicit offline storage • no Penguin, elevated permissions or background listener required.</p><span class="status" id="mode">LOCAL INTERFACE</span> <span class="status" id="clock">UTC timestamp pending</span></header>
+<section class="cards">
+ <div class="card"><h2>Chromebook · Primary</h2><p>Chrome browser + Files app + offline Google Drive.</p><label for="chromebook">Observed state (manual verification)</label><select id="chromebook"><option value="not_verified">Not verified</option><option value="browser_ready">Browser ready</option><option value="drive_offline_ready">Drive folder confirmed offline</option></select></div>
+ <div class="card"><h2>Samsung · Mobile</h2><p>Android + Quick Share + optional local Termux controller.</p><label for="samsung">Observed state (manual verification)</label><select id="samsung"><option value="not_verified">Not verified</option><option value="quick_share_ready">Quick Share enabled</option><option value="drive_ready">Drive workspace confirmed</option></select></div>
+ <div class="card"><h2>Home executor · Future</h2><p>Authenticated remote execution requires an independently connected and verified host.</p><span class="status">NOT CONNECTED BY THIS PAGE</span></div>
+</section>
+<section class="card"><h2>Chrome URL workspace · Quick Access</h2><p class="small">Chrome may block internal chrome:// navigation from local HTML. Copy a destination and paste it into the address bar.</p><div class="gridlinks links" id="links"></div></section>
+<section class="card"><h2>Drive offline bridge · File handoff</h2><p>In ChromeOS Files, select the intended folder under Google Drive and enable <b>Available offline</b>. Save downloaded manifests into that folder. ChromeOS syncs eligible changes when connectivity returns; this page does not sync itself.</p>
+<label for="notes">Workspace / routing notes (do not enter credentials)</label><textarea id="notes" placeholder="Which account, folder, route, and evidence are verified?"></textarea>
+<div><button id="export">Export JSON manifest</button><button id="import">Import JSON manifest</button><button id="share">Share via device share sheet</button><button id="reset">Clear local draft</button><input hidden type="file" id="file" accept="application/json,.json"></div>
+<p class="small" id="feedback" role="status" aria-live="polite">Local state is independent of Google Drive until you manually save the file there.</p></section>
+<section class="card"><h2>Audit notes · Split timestamps</h2><p class="small">Snapshots record both UTC and the device's timezone offset, so Chromebook and Samsung observations can be compared without assuming synchronized clocks.</p><ol id="events"></ol></section>
+<footer>v5.3 · No network requests, no automatic terminal execution, no incoming ports, no secret storage, no claim of pairing. Quick Share is for nearby transfer, not unattended remote control.</footer>
+</main>
+<script>
+(()=>{'use strict';
+const KEY='nexus.chrome.satellite.v5.3';
+const blank=()=>({schema:'nexus-satellite/5.3',chromebook:'not_verified',samsung:'not_verified',notes:'',events:[]});
+let state=blank();const $=id=>document.getElementById(id);
+try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.schema==='nexus-satellite/5.3')state={...blank(),...saved};}catch{}
+const stamp=()=>({utc:new Date().toISOString(),offsetMinutes:new Date().getTimezoneOffset()});
+const tell=message=>{$('feedback').textContent=message};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{tell('Local browser storage unavailable; export a manifest to preserve this session.')}}
+function log(action){state.events.unshift({action,...stamp()});state.events=state.events.slice(0,100);persist();renderEvents()}
+function renderEvents(){let list=$('events');list.replaceChildren();state.events.slice(0,18).forEach(e=>{let li=document.createElement('li');li.textContent=`${e.utc} [UTC offset ${e.offsetMinutes}m] ${e.action}`;list.append(li)})}
+function render(){$('chromebook').value=state.chromebook;$('samsung').value=state.samsung;$('notes').value=state.notes;renderEvents();$('clock').textContent='UTC '+new Date().toISOString().slice(0,19)+'Z';}
+for(let id of ['chromebook','samsung'])$(id).addEventListener('change',()=>{state[id]=$(id).value;log(id+' set to '+state[id]);tell('Saved in browser draft; export to share with other devices.')});
+$('notes').addEventListener('input',()=>{state.notes=$('notes').value.slice(0,10000);persist()});
+const destinations=[['Files / storage','chrome://settings'],['System diagnostics','chrome://system'],['Chrome version','chrome://version'],['Google Drive','https://drive.google.com/drive/my-drive'],['Chrome remote support','https://remotedesktop.google.com/support']];
+async function copy(text){try{await navigator.clipboard.writeText(text);tell('Copied: '+text)}catch{window.prompt('Copy and paste this address into Chrome:',text)}}
+for(const [name,url] of destinations){let button=document.createElement('button');button.textContent=name+' — '+url;button.addEventListener('click',()=>copy(url));$('links').append(button)}
+async function manifest(){let data={...state,exportedAt:stamp(),sha256:null};let input=new TextEncoder().encode(JSON.stringify({...data,sha256:null}));if(crypto.subtle){let bytes=await crypto.subtle.digest('SHA-256',input);data.sha256=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')}return data}
+async function snapshot(){state.notes=$('notes').value;log('Manifest exported');return new File([JSON.stringify(await manifest(),null,2)],'nexus-satellite-v5.3-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',{type:'application/json'})}
+function download(file){let url=URL.createObjectURL(file);let a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+$('export').onclick=async()=>{try{download(await snapshot());tell('Manifest downloaded. Move it into a Drive folder marked Available offline.')}catch(e){tell('Export failed: '+e.message)}};
+$('share').onclick=async()=>{try{let file=await snapshot();if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'NEXUS Satellite Manifest'});tell('Share sheet closed; confirm receipt on destination device.')}else{download(file);tell('Share sheet unavailable. Downloaded file; use ChromeOS Files → Share → Quick Share.')}}catch(e){tell('Share not completed: '+e.message)}};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async(e)=>{let f=e.target.files?.[0];if(!f)return;try{if(f.size>250000)throw Error('Manifest exceeds 250 KB');let incoming=JSON.parse(await f.text());if(incoming.schema!=='nexus-satellite/5.3')throw Error('Incompatible schema');if(incoming.sha256&&crypto.subtle){let claimed=incoming.sha256;let payload={...incoming,sha256:null};let d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)));let actual=Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('');if(actual!==claimed)throw Error('SHA-256 checksum mismatch')}else if(incoming.sha256){throw Error('Checksum verification unavailable in this context')}
+state={...blank(),chromebook:['not_verified','browser_ready','drive_offline_ready'].includes(incoming.chromebook)?incoming.chromebook:'not_verified',samsung:['not_verified','quick_share_ready','drive_ready'].includes(incoming.samsung)?incoming.samsung:'not_verified',notes:String(incoming.notes||'').slice(0,10000),events:Array.isArray(incoming.events)?incoming.events.slice(0,100):[]};log('Manifest imported from file: '+f.name);render();tell('Manifest loaded locally; checksum validates integrity, not sender identity.')}catch(err){tell('Import rejected: '+err.message)}finally{e.target.value=''}};
+$('reset').onclick=()=>{if(!confirm('Clear the local draft? Previously exported files are unaffected.'))return;state=blank();log('Local draft cleared');render();tell('Local draft reset.')};
+render();
+})();
+</script></body></html>
