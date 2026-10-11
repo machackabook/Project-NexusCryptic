@@ -48,6 +48,9 @@
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
+## Sibling Continuity Note (2026-10-11 17:08 CDT)
+Sibling gaia-visualizer advanced to **stage 582**: hold `major = 10 + (idx * 2)` before the geometry switch in the session `update(t)` paste. Session hash `beec41f1` held. Living path continues to reuse scratch Vector3. Next compiled stage on visualizer: 583 hold minor radius. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes.
 - LLM can set geometry and force parameters in <100 ms round-trip.
@@ -55,4 +58,4 @@
 - Module is referenced from ADAM_CORE and survives repository advancement workflows.
 
 ## Immediate Next Action
-Commit the enhanced renderer and this stage document, then open a PR or direct push to `main` on Project-NexusCryptic. Trigger the repository-advancement workflow if present.
+Continue waterfall to living-bibliography-continuity-engine. Geometric field renderer integration remains open for Stage 1.
