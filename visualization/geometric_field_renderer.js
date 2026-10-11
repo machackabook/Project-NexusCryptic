@@ -1,0 +1,202 @@
+/**
+ * ◇◈◇ NEXUS GEOMETRIC FIELD RENDERER ◇◈◇
+ * LLM-driven parametric geometry morphing for Mathematical Field Runtime
+ * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
+ * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
+ * © 2026 Nexus / Gaia System
+ */
+
+class GeometricFieldParticle {
+    constructor(idx, material, mesh, options = {}) {
+        this.idx = idx;
+        this.material = material;
+        this.mesh = mesh;
+        this.theta = options.theta || Math.random() * Math.PI * 2;
+        this.phi = options.phi || Math.random() * Math.PI * 2;
+        this.phaseOffset = options.phaseOffset || this.idx * 0.1;
+
+        // Cached vectors to avoid per-frame allocations
+        this.targetPos = new THREE.Vector3();
+        this.currentVel = new THREE.Vector3();
+    }
+
+    /**
+     * Core update loop. Evaluates target geometry assigned by LLM via targetState.geometry
+     * and smoothly lerps toward it while applying dynamic forces.
+     * @param {number} t - Global time
+     * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
+     * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
+     */
+    update(t, state, targetState) {
+        if (!this.material?.uniforms) return;
+
+        this.material.uniforms.uTime.value = t;
+        this.material.uniforms.uGravity.value = state.gravityPull ?? 1.0;
+
+        // Adaptive angular velocity influenced by gravity and particle index
+        const baseSpeed = 0.01 + this.idx * 0.002;
+        this.theta += baseSpeed * (state.gravityPull ?? 1.0);
+        this.phi += 0.005 * (state.toroidalWeave ?? 1.0);
+
+        const major = 10 + (this.idx * 2);
+        const minor = 3 + ((state.toroidalWeave ?? 1) * 2);
+
+        let x = 0, y = 0, z = 0;
+        const geometry = targetState?.geometry || 'torus';
+
+        switch (geometry) {
+            case 'infinity':
+                // Enhanced Lemniscate of Bernoulli with vertical oscillation
+                {
+                    const scale = major * 1.5;
+                    const sinT = Math.sin(this.theta);
+                    const denom = 1 + sinT * sinT;
+                    x = (scale * Math.cos(this.theta)) / denom;
+                    z = (scale * sinT * Math.cos(this.theta)) / denom;
+                    y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + this.phaseOffset);
+                }
+                break;
+
+            case 'hamiltonian':
+                // Spherical Hamiltonian path with modulated amplitude
+                {
+                    const hScale = major;
+                    const t3 = this.theta * 3;
+                    x = hScale * Math.cos(t3) * Math.cos(this.theta);
+                    z = hScale * Math.cos(t3) * Math.sin(this.theta);
+                    y = hScale * Math.sin(t3) + Math.sin(t * 0.7 + this.phaseOffset) * 2.5;
+                }
+                break;
+
+            case 'triangular':
+                // Improved 3D tetrahedral / triangular lattice snapping
+                {
+                    const sectors = 3;
+                    const sectorAngle = Math.PI * 2 / sectors;
+                    const tAngle = Math.floor(this.theta / sectorAngle) * sectorAngle;
+                    const micro = minor * 0.8;
+                    x = major * Math.cos(tAngle) + micro * Math.cos(this.theta * 5);
+                    z = major * Math.sin(tAngle) + micro * Math.sin(this.theta * 5);
+                    y = ((this.idx % 3) - 1) * major * 0.5 + Math.sin(t * 0.8 + this.phaseOffset) * minor;
+                }
+                break;
+
+            case 'mobius':
+                // Möbius strip parametric form
+                {
+                    const u = this.theta;
+                    const v = this.phi * 0.5;
+                    const halfTwist = u * 0.5;
+                    x = (major + minor * Math.cos(v)) * Math.cos(u);
+                    z = (major + minor * Math.cos(v)) * Math.sin(u);
+                    y = minor * Math.sin(v) * Math.cos(halfTwist) + Math.sin(t * 0.3 + this.phaseOffset) * 1.5;
+                }
+                break;
+
+            case 'helix':
+                // Toroidal helix / spring
+                {
+                    const turns = 4 + (this.idx % 3);
+                    x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
+                    z = (major + minor * Math.cos(this.phi)) * Math.sin(this.theta);
+                    y = minor * Math.sin(this.phi) + (this.theta * turns * 0.3) + Math.sin(t * 0.4) * 2;
+                }
+                break;
+
+            case 'torus':
+            default:
+                // Standard torus with enhanced weave
+                x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
+                z = (major + minor * Math.cos(this.phi)) * Math.sin(this.theta);
+                y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + this.phaseOffset);
+                break;
+        }
+
+        // Apply optional radial gravity modulation
+        const gravityScale = 1.0 + (state.gravityPull - 1.0) * 0.15;
+        x *= gravityScale;
+        z *= gravityScale;
+
+        this.targetPos.set(x, y, z);
+
+        // Smooth exponential lerp with velocity damping for stability
+        const lerpFactor = 0.05 + Math.min(0.1, (state.gravityPull ?? 1) * 0.02);
+        this.mesh.position.lerp(this.targetPos, lerpFactor);
+
+        // Optional: subtle rotational alignment toward target
+        if (this.mesh.quaternion) {
+            const look = this.targetPos.clone().normalize();
+            const quat = new THREE.Quaternion().setFromUnitVectors(
+                new THREE.Vector3(0, 1, 0),
+                look
+            );
+            this.mesh.quaternion.slerp(quat, 0.02);
+        }
+    }
+}
+
+/**
+ * Manager for a field of geometric particles.
+ * LLM can set targetState.geometry to morph the entire field.
+ */
+class GeometricFieldManager {
+    constructor(scene, particleCount = 120, options = {}) {
+        this.scene = scene;
+        this.particles = [];
+        this.targetState = { geometry: 'torus' };
+        this.state = {
+            gravityPull: 1.0,
+            toroidalWeave: 1.0,
+            timeScale: 1.0
+        };
+
+        this.initParticles(particleCount, options);
+    }
+
+    initParticles(count, options) {
+        const geometry = new THREE.SphereGeometry(0.15, 8, 8);
+        const material = new THREE.MeshStandardMaterial({
+            color: 0x88aaff,
+            emissive: 0x112244,
+            metalness: 0.4,
+            roughness: 0.3
+        });
+
+        // Shared uniforms for shader-driven effects if using ShaderMaterial later
+        material.uniforms = material.uniforms || {};
+        material.uniforms.uTime = { value: 0 };
+        material.uniforms.uGravity = { value: 1 };
+
+        for (let i = 0; i < count; i++) {
+            const mesh = new THREE.Mesh(geometry, material.clone());
+            this.scene.add(mesh);
+            const particle = new GeometricFieldParticle(i, mesh.material, mesh, options);
+            this.particles.push(particle);
+        }
+    }
+
+    setGeometry(geometryName) {
+        const valid = ['torus', 'infinity', 'hamiltonian', 'triangular', 'mobius', 'helix'];
+        this.targetState.geometry = valid.includes(geometryName) ? geometryName : 'torus';
+        console.log(`◇◈◇ Geometric field morphing to: ${this.targetState.geometry}`);
+    }
+
+    update(t) {
+        const scaledT = t * (this.state.timeScale || 1);
+        for (const p of this.particles) {
+            p.update(scaledT, this.state, this.targetState);
+        }
+    }
+
+    setState(partial) {
+        Object.assign(this.state, partial);
+    }
+}
+
+// Export for use in Nexus Mathematical Field Runtime
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { GeometricFieldParticle, GeometricFieldManager };
+}
+if (typeof window !== 'undefined') {
+    window.NexusGeometricField = { GeometricFieldParticle, GeometricFieldManager };
+}
