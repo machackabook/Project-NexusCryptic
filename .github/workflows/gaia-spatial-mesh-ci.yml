@@ -1,0 +1,53 @@
+name: GAIA Spatial Mesh v6 Evidence Gates
+on:
+  push:
+    paths:
+      - 'spatial-audio/v6/**'
+      - '.github/workflows/gaia-spatial-mesh-ci.yml'
+  pull_request:
+    paths:
+      - 'spatial-audio/v6/**'
+      - '.github/workflows/gaia-spatial-mesh-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device-portability:
+    name: ${{ matrix.profile }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: samsung-a15-termux
+            os: ubuntu-latest
+            python-version: '3.11'
+          - profile: gaiaswindow
+            os: windows-latest
+            python-version: '3.10'
+          - profile: chromebook-penguin
+            os: ubuntu-latest
+            python-version: '3.10'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Validate the released Python monolith
+        run: python -m py_compile spatial-audio/v6/gaia_spatial_mesh_v6.py
+      - name: Run real localhost socket and security checks
+        run: python spatial-audio/v6/gaia_spatial_mesh_v6.py --self-test
+      - name: Confirm source contracts
+        shell: python
+        run: |
+          from pathlib import Path
+          app=Path('spatial-audio/v6/spatial_mesh.html').read_text(encoding='utf-8')
+          runtime=Path('spatial-audio/v6/gaia_spatial_mesh_v6.py').read_text(encoding='utf-8')
+          assert 'getUserMedia' in app and 'RTCPeerConnection' in app
+          assert 'navigator.bluetooth.requestDevice' in app
+          assert 'navigator.usb.requestDevice' in app
+          assert 'trusted SAN certificate' in runtime
+          print('Source contracts pass; device hardware NOT verified by CI.')
