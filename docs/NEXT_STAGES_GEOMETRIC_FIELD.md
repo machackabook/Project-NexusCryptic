@@ -2,16 +2,16 @@
 
 **Date:** 2026-10-14  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer / The-Hive to stage 634 (torus tube on x/z). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 639 (uniforms order). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
 - Added Möbius strip and helical forms (runtime only; not session).
-- Reduced per-frame allocations via cached Vector3.
+- Reduced per-frame allocations via cached Vector3 (sessionMode uses fresh Vector3 for stage 637 hold).
 - Adaptive lerp factor and optional quaternion alignment (disabled in sessionMode).
 - Explicit shared uniforms (`uTime`, `uGravity`) for future shader work.
 - Geometry validation and console logging for LLM state changes.
-- **2026-10-14:** Added `sessionMode` option to force exact chat-paste formulas (denom, y lifts, sector, tube, lerp 0.05, no gravityScale, no phi increment) matching stages 631-634 holds. Default remains enhanced.
+- **2026-10-14:** Added `sessionMode` option to force exact chat-paste formulas matching stages 631-639 holds. Default remains enhanced.
 
 ## Stage 1 — Integration (Current Sprint)
 1. Place `geometric_field_renderer.js` under `app/visualization/` or `Resonance/field/`.
@@ -21,7 +21,7 @@ Session holds advanced on gaia-visualizer / The-Hive to stage 634 (torus tube on
 5. Optional: expose `sessionMode: true` for verification against session pins.
 
 ## Stage 2 — Mathematical Field Depth
-1. Replace hard-coded parametric equations with a declarative field description consumed by both solver and renderer (aligns with ADAM_CORE “Mathematical Field Runtime”).
+1. Replace hard-coded parametric equations with a declarative field description consumed by both solver and renderer (aligns with ADAM_CORE Mathematical Field Runtime).
 2. Support Clifford / quaternion rotors for orientation.
 3. Add SDF / implicit surface sampling for hybrid particle + volume rendering.
 4. Certificate residuals: compute and expose how closely the particle cloud matches the ideal parametric surface.
@@ -51,13 +51,13 @@ Session holds advanced on gaia-visualizer / The-Hive to stage 634 (torus tube on
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-14 15:12 CDT)
-Sibling gaia-visualizer advanced to **stage 634**: hold torus/default tube `(major + minor * Math.cos(this.phi))` on x and z only. Session hash `beec41f1` held. Living path continues enhancements. Next compiled stage on visualizer: 635 hold shared y tube. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+## Sibling Continuity Note (2026-10-14 18:08 CDT)
+Sibling gaia-visualizer advanced to **stage 639**: hold uniforms write order uTime then uGravity first in update(t). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 640 (phi unused), 641 (shared y), 642 (infinity scale/denom). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
 
 ## Acceptance Criteria
-- Particle field morphs between all supported geometries without allocation spikes.
+- Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637 path).
 - LLM can set geometry and force parameters in <100 ms round-trip.
-- Visual state remains stable under gravityPull ∈ [0.2, 3.0].
+- Visual state remains stable under gravityPull in [0.2, 3.0].
 - Module is referenced from ADAM_CORE and survives repository advancement workflows.
 - sessionMode reproduces exact session paste formulas for verification.
 
