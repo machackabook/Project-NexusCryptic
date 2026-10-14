@@ -1,21 +1,24 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-11  
+**Date:** 2026-10-14  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
+Session holds advanced on gaia-visualizer / The-Hive to stage 634 (torus tube on x/z). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
-- Added Möbius strip and helical forms.
+- Added Möbius strip and helical forms (runtime only; not session).
 - Reduced per-frame allocations via cached Vector3.
-- Adaptive lerp factor and optional quaternion alignment.
+- Adaptive lerp factor and optional quaternion alignment (disabled in sessionMode).
 - Explicit shared uniforms (`uTime`, `uGravity`) for future shader work.
 - Geometry validation and console logging for LLM state changes.
+- **2026-10-14:** Added `sessionMode` option to force exact chat-paste formulas (denom, y lifts, sector, tube, lerp 0.05, no gravityScale, no phi increment) matching stages 631-634 holds. Default remains enhanced.
 
 ## Stage 1 — Integration (Current Sprint)
 1. Place `geometric_field_renderer.js` under `app/visualization/` or `Resonance/field/`.
 2. Wire into existing ecosystem orchestration (`ECOSYSTEM_INTEGRATION.js` / Quantum Orchestrator).
 3. Expose `setGeometry(name)` and `setState({gravityPull, toroidalWeave})` via the LLM bridge / MCP tools.
 4. Add a simple HTML/Three.js demo scene that cycles geometries on a timer or keyboard.
+5. Optional: expose `sessionMode: true` for verification against session pins.
 
 ## Stage 2 — Mathematical Field Depth
 1. Replace hard-coded parametric equations with a declarative field description consumed by both solver and renderer (aligns with ADAM_CORE “Mathematical Field Runtime”).
@@ -48,14 +51,15 @@
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-11 17:08 CDT)
-Sibling gaia-visualizer advanced to **stage 582**: hold `major = 10 + (idx * 2)` before the geometry switch in the session `update(t)` paste. Session hash `beec41f1` held. Living path continues to reuse scratch Vector3. Next compiled stage on visualizer: 583 hold minor radius. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+## Sibling Continuity Note (2026-10-14 15:12 CDT)
+Sibling gaia-visualizer advanced to **stage 634**: hold torus/default tube `(major + minor * Math.cos(this.phi))` on x and z only. Session hash `beec41f1` held. Living path continues enhancements. Next compiled stage on visualizer: 635 hold shared y tube. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes.
 - LLM can set geometry and force parameters in <100 ms round-trip.
 - Visual state remains stable under gravityPull ∈ [0.2, 3.0].
 - Module is referenced from ADAM_CORE and survives repository advancement workflows.
+- sessionMode reproduces exact session paste formulas for verification.
 
 ## Immediate Next Action
-Continue waterfall to living-bibliography-continuity-engine. Geometric field renderer integration remains open for Stage 1.
+Continue waterfall to continuity-ledger-cycle. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer.
