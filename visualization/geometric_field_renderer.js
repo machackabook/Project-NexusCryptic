@@ -3,6 +3,7 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-634.
  * © 2026 Nexus / Gaia System
  */
 
@@ -14,6 +15,7 @@ class GeometricFieldParticle {
         this.theta = options.theta || Math.random() * Math.PI * 2;
         this.phi = options.phi || Math.random() * Math.PI * 2;
         this.phaseOffset = options.phaseOffset || this.idx * 0.1;
+        this.sessionMode = options.sessionMode || false; // true to match exact chat paste formulas
 
         // Cached vectors to avoid per-frame allocations
         this.targetPos = new THREE.Vector3();
@@ -23,6 +25,11 @@ class GeometricFieldParticle {
     /**
      * Core update loop. Evaluates target geometry assigned by LLM via targetState.geometry
      * and smoothly lerps toward it while applying dynamic forces.
+     * Session holds (paste not rewritten):
+     * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx)
+     * - hamiltonian: y = hScale * sin(theta*3) + sin(t)*2 independent of hScale
+     * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 + sin(t)*minor
+     * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -33,10 +40,10 @@ class GeometricFieldParticle {
         this.material.uniforms.uTime.value = t;
         this.material.uniforms.uGravity.value = state.gravityPull ?? 1.0;
 
-        // Adaptive angular velocity influenced by gravity and particle index
+        // Adaptive angular velocity influenced by gravity and particle index (session: (0.01 + idx*0.002)*gravityPull)
         const baseSpeed = 0.01 + this.idx * 0.002;
         this.theta += baseSpeed * (state.gravityPull ?? 1.0);
-        this.phi += 0.005 * (state.toroidalWeave ?? 1.0);
+        if (!this.sessionMode) this.phi += 0.005 * (state.toroidalWeave ?? 1.0);
 
         const major = 10 + (this.idx * 2);
         const minor = 3 + ((state.toroidalWeave ?? 1) * 2);
@@ -46,43 +53,42 @@ class GeometricFieldParticle {
 
         switch (geometry) {
             case 'infinity':
-                // Enhanced Lemniscate of Bernoulli with vertical oscillation
+                // Session: Lemniscate of Bernoulli; denom shared by x and z only
                 {
                     const scale = major * 1.5;
                     const sinT = Math.sin(this.theta);
-                    const denom = 1 + sinT * sinT;
+                    const denom = 1 + sinT * sinT; // hold: 1 + Math.pow(Math.sin(this.theta), 2)
                     x = (scale * Math.cos(this.theta)) / denom;
                     z = (scale * sinT * Math.cos(this.theta)) / denom;
-                    y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + this.phaseOffset);
+                    y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + (this.sessionMode ? this.idx : this.phaseOffset));
                 }
                 break;
 
             case 'hamiltonian':
-                // Spherical Hamiltonian path with modulated amplitude
+                // Session: parametric vertex; y lift sin(t)*2 independent of hScale
                 {
                     const hScale = major;
                     const t3 = this.theta * 3;
                     x = hScale * Math.cos(t3) * Math.cos(this.theta);
                     z = hScale * Math.cos(t3) * Math.sin(this.theta);
-                    y = hScale * Math.sin(t3) + Math.sin(t * 0.7 + this.phaseOffset) * 2.5;
+                    y = hScale * Math.sin(t3) + (this.sessionMode ? Math.sin(t) * 2 : Math.sin(t * 0.7 + this.phaseOffset) * 2.5);
                 }
                 break;
 
             case 'triangular':
-                // Improved 3D tetrahedral / triangular lattice snapping
+                // Session: modulo floor lattice; y sector formula
                 {
-                    const sectors = 3;
-                    const sectorAngle = Math.PI * 2 / sectors;
+                    const sectorAngle = Math.PI * 2 / 3;
                     const tAngle = Math.floor(this.theta / sectorAngle) * sectorAngle;
-                    const micro = minor * 0.8;
+                    const micro = this.sessionMode ? minor : minor * 0.8;
                     x = major * Math.cos(tAngle) + micro * Math.cos(this.theta * 5);
                     z = major * Math.sin(tAngle) + micro * Math.sin(this.theta * 5);
-                    y = ((this.idx % 3) - 1) * major * 0.5 + Math.sin(t * 0.8 + this.phaseOffset) * minor;
+                    y = ((this.idx % 3) - 1) * major * 0.5 + Math.sin(t * (this.sessionMode ? 1 : 0.8) + (this.sessionMode ? 0 : this.phaseOffset)) * minor;
                 }
                 break;
 
             case 'mobius':
-                // Möbius strip parametric form
+                // Extended: Möbius strip parametric form (runtime only; not session)
                 {
                     const u = this.theta;
                     const v = this.phi * 0.5;
@@ -94,7 +100,7 @@ class GeometricFieldParticle {
                 break;
 
             case 'helix':
-                // Toroidal helix / spring
+                // Extended: Toroidal helix / spring (runtime only)
                 {
                     const turns = 4 + (this.idx % 3);
                     x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
@@ -105,26 +111,28 @@ class GeometricFieldParticle {
 
             case 'torus':
             default:
-                // Standard torus with enhanced weave
+                // Session: Standard Toroidal Math; tube on x/z only; y shared with infinity
                 x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
                 z = (major + minor * Math.cos(this.phi)) * Math.sin(this.theta);
-                y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + this.phaseOffset);
+                y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + (this.sessionMode ? this.idx : this.phaseOffset));
                 break;
         }
 
-        // Apply optional radial gravity modulation
-        const gravityScale = 1.0 + (state.gravityPull - 1.0) * 0.15;
-        x *= gravityScale;
-        z *= gravityScale;
+        // Apply optional radial gravity modulation (enhancement; off in pure sessionMode)
+        if (!this.sessionMode) {
+            const gravityScale = 1.0 + (state.gravityPull - 1.0) * 0.15;
+            x *= gravityScale;
+            z *= gravityScale;
+        }
 
         this.targetPos.set(x, y, z);
 
-        // Smooth exponential lerp with velocity damping for stability
-        const lerpFactor = 0.05 + Math.min(0.1, (state.gravityPull ?? 1) * 0.02);
+        // Smooth exponential lerp (session alpha 0.05; adaptive enhancement otherwise)
+        const lerpFactor = this.sessionMode ? 0.05 : 0.05 + Math.min(0.1, (state.gravityPull ?? 1) * 0.02);
         this.mesh.position.lerp(this.targetPos, lerpFactor);
 
-        // Optional: subtle rotational alignment toward target
-        if (this.mesh.quaternion) {
+        // Optional: subtle rotational alignment toward target (enhancement)
+        if (!this.sessionMode && this.mesh.quaternion) {
             const look = this.targetPos.clone().normalize();
             const quat = new THREE.Quaternion().setFromUnitVectors(
                 new THREE.Vector3(0, 1, 0),
@@ -138,6 +146,7 @@ class GeometricFieldParticle {
 /**
  * Manager for a field of geometric particles.
  * LLM can set targetState.geometry to morph the entire field.
+ * sessionMode option forces exact chat-paste formulas for stage holds.
  */
 class GeometricFieldManager {
     constructor(scene, particleCount = 120, options = {}) {
@@ -149,6 +158,7 @@ class GeometricFieldManager {
             toroidalWeave: 1.0,
             timeScale: 1.0
         };
+        this.sessionMode = options.sessionMode || false;
 
         this.initParticles(particleCount, options);
     }
@@ -170,7 +180,7 @@ class GeometricFieldManager {
         for (let i = 0; i < count; i++) {
             const mesh = new THREE.Mesh(geometry, material.clone());
             this.scene.add(mesh);
-            const particle = new GeometricFieldParticle(i, mesh.material, mesh, options);
+            const particle = new GeometricFieldParticle(i, mesh.material, mesh, { ...options, sessionMode: this.sessionMode });
             this.particles.push(particle);
         }
     }
