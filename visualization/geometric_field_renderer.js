@@ -3,7 +3,7 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-634.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-639.
  * © 2026 Nexus / Gaia System
  */
 
@@ -17,7 +17,7 @@ class GeometricFieldParticle {
         this.phaseOffset = options.phaseOffset || this.idx * 0.1;
         this.sessionMode = options.sessionMode || false; // true to match exact chat paste formulas
 
-        // Cached vectors to avoid per-frame allocations
+        // Cached vectors to avoid per-frame allocations (disabled path in pure sessionMode lerp)
         this.targetPos = new THREE.Vector3();
         this.currentVel = new THREE.Vector3();
     }
@@ -26,10 +26,14 @@ class GeometricFieldParticle {
      * Core update loop. Evaluates target geometry assigned by LLM via targetState.geometry
      * and smoothly lerps toward it while applying dynamic forces.
      * Session holds (paste not rewritten):
+     * - uniforms: uTime then uGravity first (stage 639)
+     * - theta: (0.01 + idx*0.002)*gravityPull (stage 636)
+     * - major/minor before switch (stage 638)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx)
      * - hamiltonian: y = hScale * sin(theta*3) + sin(t)*2 independent of hScale
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 + sin(t)*minor
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity
+     * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 (stage 637)
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -37,16 +41,18 @@ class GeometricFieldParticle {
     update(t, state, targetState) {
         if (!this.material?.uniforms) return;
 
+        // Stage 639 hold: uniforms write order uTime then uGravity
         this.material.uniforms.uTime.value = t;
-        this.material.uniforms.uGravity.value = state.gravityPull ?? 1.0;
+        this.material.uniforms.uGravity.value = this.sessionMode ? state.gravityPull : (state.gravityPull ?? 1.0);
 
-        // Adaptive angular velocity influenced by gravity and particle index (session: (0.01 + idx*0.002)*gravityPull)
+        // Stage 636 hold: theta step (0.01 + idx * 0.002) * gravityPull
         const baseSpeed = 0.01 + this.idx * 0.002;
-        this.theta += baseSpeed * (state.gravityPull ?? 1.0);
+        this.theta += baseSpeed * (this.sessionMode ? state.gravityPull : (state.gravityPull ?? 1.0));
         if (!this.sessionMode) this.phi += 0.005 * (state.toroidalWeave ?? 1.0);
 
+        // Stage 638 hold: major/minor assigned before switch
         const major = 10 + (this.idx * 2);
-        const minor = 3 + ((state.toroidalWeave ?? 1) * 2);
+        const minor = 3 + ((this.sessionMode ? state.toroidalWeave : (state.toroidalWeave ?? 1)) * 2);
 
         let x = 0, y = 0, z = 0;
         const geometry = targetState?.geometry || 'torus';
@@ -125,20 +131,23 @@ class GeometricFieldParticle {
             z *= gravityScale;
         }
 
-        this.targetPos.set(x, y, z);
+        // Stage 637 hold: session allocates new THREE.Vector3 each frame; enhanced caches
+        if (this.sessionMode) {
+            this.mesh.position.lerp(new THREE.Vector3(x, y, z), 0.05);
+        } else {
+            this.targetPos.set(x, y, z);
+            const lerpFactor = 0.05 + Math.min(0.1, (state.gravityPull ?? 1) * 0.02);
+            this.mesh.position.lerp(this.targetPos, lerpFactor);
 
-        // Smooth exponential lerp (session alpha 0.05; adaptive enhancement otherwise)
-        const lerpFactor = this.sessionMode ? 0.05 : 0.05 + Math.min(0.1, (state.gravityPull ?? 1) * 0.02);
-        this.mesh.position.lerp(this.targetPos, lerpFactor);
-
-        // Optional: subtle rotational alignment toward target (enhancement)
-        if (!this.sessionMode && this.mesh.quaternion) {
-            const look = this.targetPos.clone().normalize();
-            const quat = new THREE.Quaternion().setFromUnitVectors(
-                new THREE.Vector3(0, 1, 0),
-                look
-            );
-            this.mesh.quaternion.slerp(quat, 0.02);
+            // Optional: subtle rotational alignment toward target (enhancement)
+            if (this.mesh.quaternion) {
+                const look = this.targetPos.clone().normalize();
+                const quat = new THREE.Quaternion().setFromUnitVectors(
+                    new THREE.Vector3(0, 1, 0),
+                    look
+                );
+                this.mesh.quaternion.slerp(quat, 0.02);
+            }
         }
     }
 }
