@@ -3,7 +3,7 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-639.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-644.
  * © 2026 Nexus / Gaia System
  */
 
@@ -30,7 +30,7 @@ class GeometricFieldParticle {
      * - theta: (0.01 + idx*0.002)*gravityPull (stage 636)
      * - major/minor before switch (stage 638)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx)
-     * - hamiltonian: y = hScale * sin(theta*3) + sin(t)*2 independent of hScale
+     * - hamiltonian: parametric x/z with hScale=major; y = hScale * sin(theta*3) + sin(t)*2 free of minor (stage 644)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 + sin(t)*minor
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity
      * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 (stage 637)
@@ -71,7 +71,7 @@ class GeometricFieldParticle {
                 break;
 
             case 'hamiltonian':
-                // Session: parametric vertex; y lift sin(t)*2 independent of hScale
+                // Session stage 644: parametric vertex; y lift sin(t)*2 free of minor
                 {
                     const hScale = major;
                     const t3 = this.theta * 3;
