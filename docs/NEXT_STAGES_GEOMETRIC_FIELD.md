@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-14  
+**Date:** 2026-10-15  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 639 (uniforms order). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 663 (triangular floor snap). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 639 (uniforms order). Paste n
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-14 18:08 CDT)
-Sibling gaia-visualizer advanced to **stage 639**: hold uniforms write order uTime then uGravity first in update(t). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 640 (phi unused), 641 (shared y), 642 (infinity scale/denom). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+## Sibling Continuity Note (2026-10-15 18:11 CDT)
+Sibling gaia-visualizer advanced to **stage 663**: hold triangular floor snap to 2π/3. Prior: 661 hold infinity lemniscate denom shared by x and z only; 662 hold hamiltonian parametric x/z free of minor. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 664 (torus tube), 665 (phi unused), 666 (lerp alloc). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637 path).
@@ -62,4 +62,4 @@ Sibling gaia-visualizer advanced to **stage 639**: hold uniforms write order uTi
 - sessionMode reproduces exact session paste formulas for verification.
 
 ## Immediate Next Action
-Continue waterfall to continuity-ledger-cycle. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer.
+Continue waterfall to living-bibliography-continuity-engine. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer.
