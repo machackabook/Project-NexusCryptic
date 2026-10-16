@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-15  
+**Date:** 2026-10-16  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 666 (final lerp session allocates new THREE.Vector3 alpha 0.05). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 679 (switch sole four-case dispatch). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 666 (final lerp session alloc
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-15 21:06 CDT)
-Sibling gaia-visualizer advanced to **stage 666**: hold final lerp session allocates new THREE.Vector3(x, y, z) alpha 0.05. Prior: 665 hold phi unused in hamiltonian/triangular no this.phi +=; 664 hold torus/default tube on x/z only y shared with infinity; 663 hold triangular floor snap to 2π/3; 662 hold hamiltonian parametric x/z free of minor; 661 hold infinity lemniscate denom shared by x and z only. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 667 (theta step), 668 (uniforms order), 669 (major/minor pre-switch). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+## Sibling Continuity Note (2026-10-16 18:08 CDT)
+Sibling gaia-visualizer advanced to **stage 679**: hold switch(targetState.geometry) sole four-case dispatch. Prior: 678 hold major/minor assigned before the switch; 677 hold uniforms written uTime then uGravity; 676 hold theta step (0.01 + idx*0.002)*gravityPull. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 680 (infinity lemniscate denom shared by x and z only), 681 (hamiltonian parametric x/z free of minor and y lift sin(t)*2), 682 (triangular floor snap). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637 path).
