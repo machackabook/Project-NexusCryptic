@@ -4,6 +4,7 @@
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
  * Session pin (beec41f1): exact formulas held in comments for stage holds 631-644.
+ * Stage 601 (2026-10-16): session switch sole four-case dispatch held.
  * © 2026 Nexus / Gaia System
  */
 
@@ -29,6 +30,7 @@ class GeometricFieldParticle {
      * - uniforms: uTime then uGravity first (stage 639)
      * - theta: (0.01 + idx*0.002)*gravityPull (stage 636)
      * - major/minor before switch (stage 638)
+     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx)
      * - hamiltonian: parametric x/z with hScale=major; y = hScale * sin(theta*3) + sin(t)*2 free of minor (stage 644)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 + sin(t)*minor
@@ -57,6 +59,7 @@ class GeometricFieldParticle {
         let x = 0, y = 0, z = 0;
         const geometry = targetState?.geometry || 'torus';
 
+        // Stage 601 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
         switch (geometry) {
             case 'infinity':
                 // Session: Lemniscate of Bernoulli; denom shared by x and z only
@@ -95,6 +98,7 @@ class GeometricFieldParticle {
 
             case 'mobius':
                 // Extended: Möbius strip parametric form (runtime only; not session)
+                if (this.sessionMode) break; // Stage 601: extras off in pure session
                 {
                     const u = this.theta;
                     const v = this.phi * 0.5;
@@ -107,6 +111,7 @@ class GeometricFieldParticle {
 
             case 'helix':
                 // Extended: Toroidal helix / spring (runtime only)
+                if (this.sessionMode) break; // Stage 601: extras off in pure session
                 {
                     const turns = 4 + (this.idx % 3);
                     x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
@@ -195,9 +200,11 @@ class GeometricFieldManager {
     }
 
     setGeometry(geometryName) {
-        const valid = ['torus', 'infinity', 'hamiltonian', 'triangular', 'mobius', 'helix'];
+        const sessionValid = ['torus', 'infinity', 'hamiltonian', 'triangular'];
+        const enhancedValid = [...sessionValid, 'mobius', 'helix'];
+        const valid = this.sessionMode ? sessionValid : enhancedValid;
         this.targetState.geometry = valid.includes(geometryName) ? geometryName : 'torus';
-        console.log(`◇◈◇ Geometric field morphing to: ${this.targetState.geometry}`);
+        console.log(`◇◈◇ Geometric field morphing to: ${this.targetState.geometry} (sessionMode=${this.sessionMode})`);
     }
 
     update(t) {
