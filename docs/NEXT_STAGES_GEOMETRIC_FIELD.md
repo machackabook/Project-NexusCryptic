@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-16  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 686 (uniforms write order uTime then uGravity). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 601 (switch sole four-case dispatch). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 686 (uniforms write order uTi
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-16 21:06 CDT)
-Sibling gaia-visualizer advanced to **stage 686**: hold uniforms write order uTime then uGravity. Prior: 685 hold theta step (0.01 + idx*0.002)*gravityPull; 684 hold final lerp session allocates new THREE.Vector3(x, y, z) alpha 0.05; 683 hold torus/default tube on x/z only; y shared with infinity. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 687 (major/minor assigned before the switch), 688 (switch sole four-case dispatch), 689 (infinity lemniscate denom shared by x and z only). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+## Sibling Continuity Note (2026-10-16 22:06 CDT)
+Sibling gaia-visualizer advanced to **stage 601**: hold switch sole four-case dispatch (infinity|hamiltonian|triangular|torus/default). Prior holds: major/minor assigned before switch, theta step, uniforms order uTime then uGravity. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 602 (final lerp allocates Vector3 alpha 0.05), 603 (infinity lemniscate scale major * 1.5), 604 (hamiltonian hScale = major). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive. See also docs/STAGE-601-NOTE.md.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637 path).
