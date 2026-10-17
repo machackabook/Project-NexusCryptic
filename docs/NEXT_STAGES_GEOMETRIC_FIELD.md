@@ -1,13 +1,13 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-16  
+**Date:** 2026-10-17  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 601 (switch sole four-case dispatch). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 602 (final lerp allocates Vector3 alpha 0.05). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
 - Added Möbius strip and helical forms (runtime only; not session).
-- Reduced per-frame allocations via cached Vector3 (sessionMode uses fresh Vector3 for stage 637 hold).
+- Reduced per-frame allocations via cached Vector3 (sessionMode uses fresh Vector3 for stage 637/602 holds).
 - Adaptive lerp factor and optional quaternion alignment (disabled in sessionMode).
 - Explicit shared uniforms (`uTime`, `uGravity`) for future shader work.
 - Geometry validation and console logging for LLM state changes.
@@ -51,11 +51,11 @@ Session holds advanced on gaia-visualizer to stage 601 (switch sole four-case di
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-16 22:06 CDT)
-Sibling gaia-visualizer advanced to **stage 601**: hold switch sole four-case dispatch (infinity|hamiltonian|triangular|torus/default). Prior holds: major/minor assigned before switch, theta step, uniforms order uTime then uGravity. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 602 (final lerp allocates Vector3 alpha 0.05), 603 (infinity lemniscate scale major * 1.5), 604 (hamiltonian hScale = major). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive. See also docs/STAGE-601-NOTE.md.
+## Sibling Continuity Note (2026-10-17 10:08 CDT)
+Sibling gaia-visualizer advanced to **stage 602**: hold final lerp allocates Vector3 with alpha 0.05. Prior holds: switch sole four-case dispatch, major/minor before switch, theta step, uniforms order uTime then uGravity. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 603 (infinity lemniscate scale major * 1.5), 604 (hamiltonian hScale = major), 605 (triangular sector floor). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive. See also docs/STAGE-602-NOTE.md.
 
 ## Acceptance Criteria
-- Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637 path).
+- Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637/602 path).
 - LLM can set geometry and force parameters in <100 ms round-trip.
 - Visual state remains stable under gravityPull in [0.2, 3.0].
 - Module is referenced from ADAM_CORE and survives repository advancement workflows.
