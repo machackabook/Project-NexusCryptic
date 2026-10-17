@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-17  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 602 (final lerp allocates Vector3 alpha 0.05). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 698 (infinity lemniscate denom shared by x and z only). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 602 (final lerp allocates Vec
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-17 10:08 CDT)
-Sibling gaia-visualizer advanced to **stage 602**: hold final lerp allocates Vector3 with alpha 0.05. Prior holds: switch sole four-case dispatch, major/minor before switch, theta step, uniforms order uTime then uGravity. Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 603 (infinity lemniscate scale major * 1.5), 604 (hamiltonian hScale = major), 605 (triangular sector floor). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive. See also docs/STAGE-602-NOTE.md.
+## Sibling Continuity Note (2026-10-17 17:08 CDT)
+Sibling gaia-visualizer advanced to **stage 698**: hold infinity lemniscate denom `1 + Math.pow(Math.sin(this.theta), 2)` shared by x and z only. Prior holds: switch sole four-case (697), major/minor before switch (696), uniforms order uTime then uGravity (695). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 699 (hamiltonian y lift), 700 (triangular sector), 701 (torus tube). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637/602 path).
