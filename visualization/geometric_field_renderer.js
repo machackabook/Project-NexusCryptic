@@ -3,7 +3,10 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-644.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-692.
+ * Stage 692 (2026-10-17): torus/default tube on x/z only; y shared with infinity.
+ * Stage 691: triangular floor snap to 2π/3 and y sector free of theta*5 on y.
+ * Stage 690: hamiltonian parametric x/z free of minor and y lift sin(t)*2.
  * Stage 601 (2026-10-16): session switch sole four-case dispatch held.
  * © 2026 Nexus / Gaia System
  */
@@ -30,11 +33,11 @@ class GeometricFieldParticle {
      * - uniforms: uTime then uGravity first (stage 639)
      * - theta: (0.01 + idx*0.002)*gravityPull (stage 636)
      * - major/minor before switch (stage 638)
-     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601)
-     * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx)
-     * - hamiltonian: parametric x/z with hScale=major; y = hScale * sin(theta*3) + sin(t)*2 free of minor (stage 644)
-     * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 + sin(t)*minor
-     * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity
+     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688)
+     * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx) (stage 689)
+     * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690)
+     * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
+     * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692)
      * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 (stage 637)
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
@@ -59,10 +62,10 @@ class GeometricFieldParticle {
         let x = 0, y = 0, z = 0;
         const geometry = targetState?.geometry || 'torus';
 
-        // Stage 601 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
+        // Stage 601 / 688 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
         switch (geometry) {
             case 'infinity':
-                // Session: Lemniscate of Bernoulli; denom shared by x and z only
+                // Session: Lemniscate of Bernoulli; denom shared by x and z only (stage 689)
                 {
                     const scale = major * 1.5;
                     const sinT = Math.sin(this.theta);
@@ -74,7 +77,7 @@ class GeometricFieldParticle {
                 break;
 
             case 'hamiltonian':
-                // Session stage 644: parametric vertex; y lift sin(t)*2 free of minor
+                // Session stage 690: parametric vertex free of minor; y lift sin(t)*2
                 {
                     const hScale = major;
                     const t3 = this.theta * 3;
@@ -85,7 +88,7 @@ class GeometricFieldParticle {
                 break;
 
             case 'triangular':
-                // Session: modulo floor lattice; y sector formula
+                // Session stage 691: modulo floor lattice; y sector free of theta*5
                 {
                     const sectorAngle = Math.PI * 2 / 3;
                     const tAngle = Math.floor(this.theta / sectorAngle) * sectorAngle;
@@ -122,7 +125,7 @@ class GeometricFieldParticle {
 
             case 'torus':
             default:
-                // Session: Standard Toroidal Math; tube on x/z only; y shared with infinity
+                // Session stage 692: Standard Toroidal Math; tube on x/z only; y shared with infinity
                 x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
                 z = (major + minor * Math.cos(this.phi)) * Math.sin(this.theta);
                 y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + (this.sessionMode ? this.idx : this.phaseOffset));
