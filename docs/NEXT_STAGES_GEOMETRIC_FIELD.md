@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-18  
+**Date:** 2026-10-19  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 727 (phi external weave). Paste not rewritten. Sibling living-bibliography-continuity-engine advanced to HOP-722 holding external drivers (gravityPull, toroidalWeave).
+Session holds advanced on gaia-visualizer to stage 745 (hamiltonian hScale/y). Paste not rewritten. Sibling living-bibliography-continuity-engine advanced to HOP-727 holding external drivers (gravityPull, toroidalWeave).
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 727 (phi external weave). Pas
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-18 22:10 CDT)
-Sibling gaia-visualizer advanced to **stage 727**: hold phi referenced but never assigned (external weave). Living path may optimize allocations. Prior holds: lerp alpha 0.05 + Vector3 alloc (726), infinity scale / hamiltonian hScale (725), major/minor radius formulas (724), dispatcher sole four-case (723), gravityPull / toroidalWeave external (722), full kernel pin (721), phi unread (720). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages: 728 (triangular floor), 729 (torus y shared), 730 (uniforms order). living-bibliography-continuity-engine advanced to HOP-722. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
+## Sibling Continuity Note (2026-10-19 17:10 CDT)
+Sibling gaia-visualizer advanced to **stage 745**: hold hamiltonian hScale = major and y lift sin(t)*2. Prior holds: infinity scale/denom shared by x/z (744), uniforms uTime then uGravity (743), switch sole four-case (742), major/minor before switch (741), theta step (740), phi unread (739). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages: 746 (triangular floor), 747 (torus tube), 748 (lerp). The-Hive parallel pin advanced. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637/602 path).
@@ -62,4 +62,4 @@ Sibling gaia-visualizer advanced to **stage 727**: hold phi referenced but never
 - sessionMode reproduces exact session paste formulas for verification.
 
 ## Immediate Next Action
-Continue waterfall to continuity-ledger-cycle. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer and siblings.
+Continue waterfall to continuity-engine-ssos or next recent. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer and siblings.
