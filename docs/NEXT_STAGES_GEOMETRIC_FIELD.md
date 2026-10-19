@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-17  
+**Date:** 2026-10-18  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 698 (infinity lemniscate denom shared by x and z only). Paste not rewritten.
+Session holds advanced on gaia-visualizer to stage 721 (full update(t) kernel held as pinned session source). Paste not rewritten. Sibling living-bibliography-continuity-engine advanced to HOP-722 holding external drivers (gravityPull, toroidalWeave).
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 698 (infinity lemniscate deno
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-17 17:08 CDT)
-Sibling gaia-visualizer advanced to **stage 698**: hold infinity lemniscate denom `1 + Math.pow(Math.sin(this.theta), 2)` shared by x and z only. Prior holds: switch sole four-case (697), major/minor before switch (696), uniforms order uTime then uGravity (695). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages on visualizer: 699 (hamiltonian y lift), 700 (triangular sector), 701 (torus tube). This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive.
+## Sibling Continuity Note (2026-10-18 20:10 CDT)
+Sibling gaia-visualizer advanced to **stage 721**: hold full update(t) kernel as pinned session source of truth. Living path may optimize allocations. Prior holds: phi unread (720), lerp alpha 0.05 + Vector3 alloc (719), torus tube (718), triangular floor (717), hamiltonian hScale=major (716), infinity denom (715), switch sole four-case (714), major/minor before switch (713), uniforms order (712), theta step (711). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages: 722 (external drivers), 723 (geometry dispatcher), 724 (radius formulas). living-bibliography-continuity-engine advanced to HOP-722. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637/602 path).
@@ -62,4 +62,4 @@ Sibling gaia-visualizer advanced to **stage 698**: hold infinity lemniscate deno
 - sessionMode reproduces exact session paste formulas for verification.
 
 ## Immediate Next Action
-Continue waterfall to living-bibliography-continuity-engine. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer.
+Continue waterfall to continuity-ledger-cycle. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer and siblings.
