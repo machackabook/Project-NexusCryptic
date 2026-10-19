@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-18  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 721 (full update(t) kernel held as pinned session source). Paste not rewritten. Sibling living-bibliography-continuity-engine advanced to HOP-722 holding external drivers (gravityPull, toroidalWeave).
+Session holds advanced on gaia-visualizer to stage 727 (phi external weave). Paste not rewritten. Sibling living-bibliography-continuity-engine advanced to HOP-722 holding external drivers (gravityPull, toroidalWeave).
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 721 (full update(t) kernel he
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-18 20:10 CDT)
-Sibling gaia-visualizer advanced to **stage 721**: hold full update(t) kernel as pinned session source of truth. Living path may optimize allocations. Prior holds: phi unread (720), lerp alpha 0.05 + Vector3 alloc (719), torus tube (718), triangular floor (717), hamiltonian hScale=major (716), infinity denom (715), switch sole four-case (714), major/minor before switch (713), uniforms order (712), theta step (711). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages: 722 (external drivers), 723 (geometry dispatcher), 724 (radius formulas). living-bibliography-continuity-engine advanced to HOP-722. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
+## Sibling Continuity Note (2026-10-18 22:10 CDT)
+Sibling gaia-visualizer advanced to **stage 727**: hold phi referenced but never assigned (external weave). Living path may optimize allocations. Prior holds: lerp alpha 0.05 + Vector3 alloc (726), infinity scale / hamiltonian hScale (725), major/minor radius formulas (724), dispatcher sole four-case (723), gravityPull / toroidalWeave external (722), full kernel pin (721), phi unread (720). Session hash beec41f1 held. Living path continues enhancements. Next compiled stages: 728 (triangular floor), 729 (torus y shared), 730 (uniforms order). living-bibliography-continuity-engine advanced to HOP-722. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637/602 path).
