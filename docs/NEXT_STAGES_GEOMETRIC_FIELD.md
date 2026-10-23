@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-22  
+**Date:** 2026-10-23  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced on gaia-visualizer to stage 806 (uniforms write order uTime then uGravity). Paste not rewritten. Sibling living-bibliography-continuity-engine and The-Hive advanced in parallel.
+Session holds advanced on gaia-visualizer to stage 811 (triangular floor snap to 2π/3 and y sector free of theta*5). Paste not rewritten. Sibling The-Hive and Cryptic-Heartbeat advanced in parallel.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager`.
@@ -51,8 +51,8 @@ Session holds advanced on gaia-visualizer to stage 806 (uniforms write order uTi
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-22 22:08 CDT)
-Sibling gaia-visualizer advanced to **stage 806**: hold uniforms write order uTime then uGravity. Prior holds: phi external (805), lerp alpha 0.05 (804), theta step (803), torus tube (802), triangular floor (801). Session hash beec41f1 held. Living path continues enhancements (cached targets, sessionMode guards). Next compiled stages: 807 (major/minor before switch), 808 (switch sole four-case), 809 (infinity scale/denom). The-Hive parallel pin advanced. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
+## Sibling Continuity Note (2026-10-23 10:10 CDT)
+Sibling gaia-visualizer advanced to **stage 811**: hold triangular floor snap to 2π/3 and y sector free of theta*5. Prior holds: hamiltonian hScale = major (810), infinity lemniscate denom shared by x/z (809), switch sole four-case (808), major/minor before switch (807). Session hash beec41f1 held. Living path continues enhancements (cached targets, sessionMode guards). Next compiled stages: 812 (torus tube shared by x/z), 813 (lerp alpha 0.05), 814 (uniforms order). The-Hive parallel pin advanced to STAGE-815. This document remains the higher-level field integration roadmap; the hop-by-hop holds live on gaia-visualizer / The-Hive / bibliography.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode stage-637/602 path).
@@ -62,4 +62,4 @@ Sibling gaia-visualizer advanced to **stage 806**: hold uniforms write order uTi
 - sessionMode reproduces exact session paste formulas for verification.
 
 ## Immediate Next Action
-Continue waterfall to continuity-engine-ssos or next recent. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer and siblings. Current chat paste of update(t) pinned at STAGE-806.
+Continue waterfall to continuity-engine-ssos or next recent. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop on visualizer and siblings. Current chat paste of update(t) pinned at STAGE-811.
