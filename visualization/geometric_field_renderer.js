@@ -4,6 +4,8 @@
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
  * Session pin (beec41f1): exact formulas held in comments for stage holds 631-692.
+ * Stage 846 (2026-10-24 connecting chat): living path reuses Vector3 target (this.targetPos);
+ * sessionMode allocates new THREE.Vector3 alpha 0.05. Paste not rewritten.
  * Stage 692 (2026-10-17): torus/default tube on x/z only; y shared with infinity.
  * Stage 691: triangular floor snap to 2π/3 and y sector free of theta*5 on y.
  * Stage 690: hamiltonian parametric x/z free of minor and y lift sin(t)*2.
@@ -38,7 +40,7 @@ class GeometricFieldParticle {
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692)
-     * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 (stage 637)
+     * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 living reuse)
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -139,7 +141,7 @@ class GeometricFieldParticle {
             z *= gravityScale;
         }
 
-        // Stage 637 hold: session allocates new THREE.Vector3 each frame; enhanced caches
+        // Stage 637 / 846 hold: session allocates new THREE.Vector3 each frame; enhanced caches / reuses
         if (this.sessionMode) {
             this.mesh.position.lerp(new THREE.Vector3(x, y, z), 0.05);
         } else {
