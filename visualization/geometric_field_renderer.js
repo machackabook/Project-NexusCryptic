@@ -4,6 +4,8 @@
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
  * Session pin (beec41f1): exact formulas held in comments for stage holds 631-692.
+ * Stage 849 (2026-10-24 connecting chat): toroidalWeave minor radius held for infinity y, triangular ripple, torus tube; hamiltonian ignores minor.
+ * Stage 848: gravityPull modulates theta step only, unread by switch.
  * Stage 846 (2026-10-24 connecting chat): living path reuses Vector3 target (this.targetPos);
  * sessionMode allocates new THREE.Vector3 alpha 0.05. Paste not rewritten.
  * Stage 692 (2026-10-17): torus/default tube on x/z only; y shared with infinity.
@@ -33,8 +35,9 @@ class GeometricFieldParticle {
      * and smoothly lerps toward it while applying dynamic forces.
      * Session holds (paste not rewritten):
      * - uniforms: uTime then uGravity first (stage 639)
-     * - theta: (0.01 + idx*0.002)*gravityPull (stage 636)
+     * - theta: (0.01 + idx*0.002)*gravityPull (stage 636 / 848)
      * - major/minor before switch (stage 638)
+     * - minor = 3 + toroidalWeave*2 used in infinity y, triangular ripple, torus tube; ignored by hamiltonian (stage 849)
      * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx) (stage 689)
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690)
@@ -52,12 +55,12 @@ class GeometricFieldParticle {
         this.material.uniforms.uTime.value = t;
         this.material.uniforms.uGravity.value = this.sessionMode ? state.gravityPull : (state.gravityPull ?? 1.0);
 
-        // Stage 636 hold: theta step (0.01 + idx * 0.002) * gravityPull
+        // Stage 636 / 848 hold: theta step (0.01 + idx * 0.002) * gravityPull unread by switch
         const baseSpeed = 0.01 + this.idx * 0.002;
         this.theta += baseSpeed * (this.sessionMode ? state.gravityPull : (state.gravityPull ?? 1.0));
         if (!this.sessionMode) this.phi += 0.005 * (state.toroidalWeave ?? 1.0);
 
-        // Stage 638 hold: major/minor assigned before switch
+        // Stage 638 / 849 hold: major/minor assigned before switch; minor scales infinity y, triangular ripple, torus tube
         const major = 10 + (this.idx * 2);
         const minor = 3 + ((this.sessionMode ? state.toroidalWeave : (state.toroidalWeave ?? 1)) * 2);
 
