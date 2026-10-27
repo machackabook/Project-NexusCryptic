@@ -13,6 +13,7 @@
  * Stage 691: triangular floor snap to 2π/3 and y sector free of theta*5 on y.
  * Stage 690: hamiltonian parametric x/z free of minor and y lift sin(t)*2.
  * Stage 601 (2026-10-16): session switch sole four-case dispatch held.
+ * Stage 895 (2026-10-26): residual certificate method added.
  * © 2026 Nexus / Gaia System
  */
 
@@ -163,6 +164,22 @@ class GeometricFieldParticle {
                 this.mesh.quaternion.slerp(quat, 0.02);
             }
         }
+
+        // Store last ideal for residual (Stage 895)
+        this.lastIdeal = { x, y, z };
+    }
+
+    /**
+     * Certificate residual: distance from current mesh position to last ideal parametric point.
+     * Lower is better match to surface. Stage 2 enhancement.
+     * @returns {number} Euclidean distance
+     */
+    computeResidual() {
+        if (!this.lastIdeal || !this.mesh) return Infinity;
+        const dx = this.mesh.position.x - this.lastIdeal.x;
+        const dy = this.mesh.position.y - this.lastIdeal.y;
+        const dz = this.mesh.position.z - this.lastIdeal.z;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 }
 
@@ -225,6 +242,19 @@ class GeometricFieldManager {
 
     setState(partial) {
         Object.assign(this.state, partial);
+    }
+
+    /**
+     * Mean residual across all particles (Stage 2 certificate).
+     * @returns {number}
+     */
+    meanResidual() {
+        if (!this.particles.length) return 0;
+        let sum = 0;
+        for (const p of this.particles) {
+            sum += p.computeResidual();
+        }
+        return sum / this.particles.length;
     }
 }
 
