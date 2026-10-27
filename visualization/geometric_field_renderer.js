@@ -3,7 +3,8 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-860.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-889.
+ * Stage 889 (2026-10-27 connecting chat): full update(t) kernel pin held. Paste not rewritten.
  * Stage 860 (2026-10-25 connecting chat): full update(t) kernel pin held. Paste not rewritten.
  * Stage 849 (2026-10-24 connecting chat): toroidalWeave minor radius held for infinity y, triangular ripple, torus tube; hamiltonian ignores minor.
  * Stage 848: gravityPull modulates theta step only, unread by switch.
@@ -40,7 +41,7 @@ class GeometricFieldParticle {
      * - theta: (0.01 + idx*0.002)*gravityPull (stage 636 / 848)
      * - major/minor before switch (stage 638)
      * - minor = 3 + toroidalWeave*2 used in infinity y, triangular ripple, torus tube; ignored by hamiltonian (stage 849)
-     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688 / 860)
+     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688 / 860 / 889)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx) (stage 689)
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
@@ -69,7 +70,7 @@ class GeometricFieldParticle {
         let x = 0, y = 0, z = 0;
         const geometry = targetState?.geometry || 'torus';
 
-        // Stage 601 / 688 / 860 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
+        // Stage 601 / 688 / 860 / 889 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
         switch (geometry) {
             case 'infinity':
                 // Session: Lemniscate of Bernoulli; denom shared by x and z only (stage 689)
