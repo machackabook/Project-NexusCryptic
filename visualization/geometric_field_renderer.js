@@ -3,7 +3,8 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-889.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-949.
+ * Stage 949 (2026-10-30 connecting chat): session lerp new Vector3 allocation with literal alpha 0.05 held. Paste not rewritten.
  * Stage 889 (2026-10-27 connecting chat): full update(t) kernel pin held. Paste not rewritten.
  * Stage 860 (2026-10-25 connecting chat): full update(t) kernel pin held. Paste not rewritten.
  * Stage 849 (2026-10-24 connecting chat): toroidalWeave minor radius held for infinity y, triangular ripple, torus tube; hamiltonian ignores minor.
@@ -46,7 +47,7 @@ class GeometricFieldParticle {
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692)
-     * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 living reuse)
+     * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 / 949 living reuse)
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -147,7 +148,7 @@ class GeometricFieldParticle {
             z *= gravityScale;
         }
 
-        // Stage 637 / 846 hold: session allocates new THREE.Vector3 each frame; enhanced caches / reuses
+        // Stage 637 / 846 / 949 hold: session allocates new THREE.Vector3 each frame; enhanced caches / reuses
         if (this.sessionMode) {
             this.mesh.position.lerp(new THREE.Vector3(x, y, z), 0.05);
         } else {
