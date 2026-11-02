@@ -3,7 +3,10 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-966.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1005.
+ * Stage 1005 (2026-11-01 connecting chat / gaia-visualizer): four-case switch sole dispatcher held. Paste not rewritten.
+ * Stage 1004 (2026-11-01 connecting chat / gaia-visualizer): full update(t) kernel as pinned session source held. Paste not rewritten.
+ * Stage 1003: uniforms write order uTime then uGravity held.
  * Stage 966 (2026-10-31 connecting chat): hamiltonian y lift sin(t)*2 free of hScale/minor held. Paste not rewritten.
  * Stage 949 (2026-10-30 connecting chat): session lerp new Vector3 allocation with literal alpha 0.05 held. Paste not rewritten.
  * Stage 889 (2026-10-27 connecting chat): full update(t) kernel pin held. Paste not rewritten.
@@ -16,7 +19,7 @@
  * Stage 691: triangular floor snap to 2π/3 and y sector free of theta*5 on y.
  * Stage 690: hamiltonian parametric x/z free of minor and y lift sin(t)*2.
  * Stage 601 (2026-10-16): session switch sole four-case dispatch held.
- * Stage 895 (2026-10-26): residual certificate method added.
+ * Stage 895 (2026-10-26): residual certificate method added. Stage 1004+: residual history tracking.
  * © 2026 Nexus / Gaia System
  */
 
@@ -33,22 +36,24 @@ class GeometricFieldParticle {
         // Cached vectors to avoid per-frame allocations (disabled path in pure sessionMode lerp)
         this.targetPos = new THREE.Vector3();
         this.currentVel = new THREE.Vector3();
+        this.residualHistory = []; // enhancement: track last N residuals
     }
 
     /**
      * Core update loop. Evaluates target geometry assigned by LLM via targetState.geometry
      * and smoothly lerps toward it while applying dynamic forces.
      * Session holds (paste not rewritten):
-     * - uniforms: uTime then uGravity first (stage 639)
+     * - uniforms: uTime then uGravity first (stage 639 / 1003)
      * - theta: (0.01 + idx*0.002)*gravityPull (stage 636 / 848)
      * - major/minor before switch (stage 638)
      * - minor = 3 + toroidalWeave*2 used in infinity y, triangular ripple, torus tube; ignored by hamiltonian (stage 849)
-     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688 / 860 / 889)
+     * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688 / 860 / 889 / 1005)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx) (stage 689)
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690 / 966)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692)
      * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 / 949 living reuse)
+     * Full kernel pinned at stage 1004.
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -56,7 +61,7 @@ class GeometricFieldParticle {
     update(t, state, targetState) {
         if (!this.material?.uniforms) return;
 
-        // Stage 639 hold: uniforms write order uTime then uGravity
+        // Stage 639 / 1003 hold: uniforms write order uTime then uGravity
         this.material.uniforms.uTime.value = t;
         this.material.uniforms.uGravity.value = this.sessionMode ? state.gravityPull : (state.gravityPull ?? 1.0);
 
@@ -72,7 +77,7 @@ class GeometricFieldParticle {
         let x = 0, y = 0, z = 0;
         const geometry = targetState?.geometry || 'torus';
 
-        // Stage 601 / 688 / 860 / 889 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
+        // Stage 601 / 688 / 860 / 889 / 1005 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
         switch (geometry) {
             case 'infinity':
                 // Session: Lemniscate of Bernoulli; denom shared by x and z only (stage 689)
@@ -111,7 +116,7 @@ class GeometricFieldParticle {
 
             case 'mobius':
                 // Extended: Möbius strip parametric form (runtime only; not session)
-                if (this.sessionMode) break; // Stage 601: extras off in pure session
+                if (this.sessionMode) break; // Stage 601 / 1005: extras off in pure session
                 {
                     const u = this.theta;
                     const v = this.phi * 0.5;
@@ -124,7 +129,7 @@ class GeometricFieldParticle {
 
             case 'helix':
                 // Extended: Toroidal helix / spring (runtime only)
-                if (this.sessionMode) break; // Stage 601: extras off in pure session
+                if (this.sessionMode) break; // Stage 601 / 1005: extras off in pure session
                 {
                     const turns = 4 + (this.idx % 3);
                     x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
@@ -170,6 +175,13 @@ class GeometricFieldParticle {
 
         // Store last ideal for residual (Stage 895)
         this.lastIdeal = { x, y, z };
+
+        // Enhancement (Stage 1004+): track residual history (max 32 samples)
+        const res = this.computeResidual();
+        if (Number.isFinite(res)) {
+            this.residualHistory.push(res);
+            if (this.residualHistory.length > 32) this.residualHistory.shift();
+        }
     }
 
     /**
@@ -183,6 +195,15 @@ class GeometricFieldParticle {
         const dy = this.mesh.position.y - this.lastIdeal.y;
         const dz = this.mesh.position.z - this.lastIdeal.z;
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /**
+     * Mean residual over recent history (enhancement for stability certificate).
+     * @returns {number}
+     */
+    meanRecentResidual() {
+        if (!this.residualHistory.length) return this.computeResidual();
+        return this.residualHistory.reduce((a, b) => a + b, 0) / this.residualHistory.length;
     }
 }
 
@@ -256,6 +277,19 @@ class GeometricFieldManager {
         let sum = 0;
         for (const p of this.particles) {
             sum += p.computeResidual();
+        }
+        return sum / this.particles.length;
+    }
+
+    /**
+     * Mean of recent residuals across particles (stability certificate).
+     * @returns {number}
+     */
+    meanRecentResidual() {
+        if (!this.particles.length) return 0;
+        let sum = 0;
+        for (const p of this.particles) {
+            sum += p.meanRecentResidual();
         }
         return sum / this.particles.length;
     }
