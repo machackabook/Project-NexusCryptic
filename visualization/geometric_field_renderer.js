@@ -3,7 +3,9 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1005.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1010.
+ * Stage 1010 (2026-11-02 connecting chat / gaia-visualizer): infinity denom shared by x/z only (1 + sin(theta)^2); y unread by denom. Paste not rewritten.
+ * Stage 1009 (2026-11-02 connecting chat / gaia-visualizer): major/minor declarations before switch held. Paste not rewritten.
  * Stage 1005 (2026-11-01 connecting chat / gaia-visualizer): four-case switch sole dispatcher held. Paste not rewritten.
  * Stage 1004 (2026-11-01 connecting chat / gaia-visualizer): full update(t) kernel as pinned session source held. Paste not rewritten.
  * Stage 1003: uniforms write order uTime then uGravity held.
@@ -45,15 +47,15 @@ class GeometricFieldParticle {
      * Session holds (paste not rewritten):
      * - uniforms: uTime then uGravity first (stage 639 / 1003)
      * - theta: (0.01 + idx*0.002)*gravityPull (stage 636 / 848)
-     * - major/minor before switch (stage 638)
+     * - major/minor before switch (stage 638 / 1009)
      * - minor = 3 + toroidalWeave*2 used in infinity y, triangular ripple, torus tube; ignored by hamiltonian (stage 849)
      * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688 / 860 / 889 / 1005)
-     * - infinity: denom = 1 + sin(theta)^2 shared by x/z; y = minor * sin(phi) * sin(t*0.5 + idx) (stage 689)
+     * - infinity: denom = 1 + sin(theta)^2 shared by x/z only; y unread by denom (stage 689 / 1010)
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690 / 966)
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692)
      * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 / 949 living reuse)
-     * Full kernel pinned at stage 1004.
+     * Full kernel pinned at stage 1004. Infinity denom hold advanced at 1010.
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -70,7 +72,7 @@ class GeometricFieldParticle {
         this.theta += baseSpeed * (this.sessionMode ? state.gravityPull : (state.gravityPull ?? 1.0));
         if (!this.sessionMode) this.phi += 0.005 * (state.toroidalWeave ?? 1.0);
 
-        // Stage 638 / 849 hold: major/minor assigned before switch; minor scales infinity y, triangular ripple, torus tube
+        // Stage 638 / 849 / 1009 hold: major/minor assigned before switch; minor scales infinity y, triangular ripple, torus tube
         const major = 10 + (this.idx * 2);
         const minor = 3 + ((this.sessionMode ? state.toroidalWeave : (state.toroidalWeave ?? 1)) * 2);
 
@@ -80,7 +82,7 @@ class GeometricFieldParticle {
         // Stage 601 / 688 / 860 / 889 / 1005 hold: sole four-case dispatch in sessionMode; extras only in enhanced path
         switch (geometry) {
             case 'infinity':
-                // Session: Lemniscate of Bernoulli; denom shared by x and z only (stage 689)
+                // Session: Lemniscate of Bernoulli; denom shared by x and z only (stage 689 / 1010)
                 {
                     const scale = major * 1.5;
                     const sinT = Math.sin(this.theta);
