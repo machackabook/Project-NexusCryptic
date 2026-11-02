@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-10-26  
+**Date:** 2026-11-01  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced; full update(t) kernel reaffirmed at STAGE-895 from connecting chat paste. Paste not rewritten.
+Session holds advanced; full update(t) kernel reaffirmed at STAGE-1004/1005 from connecting chat paste (gaia-visualizer). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager` in visualization/geometric_field_renderer.js.
@@ -13,6 +13,7 @@ Session holds advanced; full update(t) kernel reaffirmed at STAGE-895 from conne
 - Geometry validation and console logging for LLM state changes.
 - `sessionMode` option to force exact chat-paste formulas.
 - Residual certificate method `computeResidual()` added for Stage 2 surface match quality.
+- Residual history tracking (last 32 samples per particle) + `meanRecentResidual()` for stability certificates (Stage 1004+).
 
 ## Stage 1 — Integration (Current Sprint)
 1. Place `geometric_field_renderer.js` under `app/visualization/` or `Resonance/field/`.
@@ -25,7 +26,7 @@ Session holds advanced; full update(t) kernel reaffirmed at STAGE-895 from conne
 1. Replace hard-coded parametric equations with a declarative field description consumed by both solver and renderer (aligns with ADAM_CORE Mathematical Field Runtime).
 2. Support Clifford / quaternion rotors for orientation.
 3. Add SDF / implicit surface sampling for hybrid particle + volume rendering.
-4. Certificate residuals: compute and expose how closely the particle cloud matches the ideal parametric surface. (Initial method delivered.)
+4. Certificate residuals: compute and expose how closely the particle cloud matches the ideal parametric surface. (Initial method + history tracking delivered.)
 
 ## Stage 3 — LLM Control Surface
 1. Structured output schema for `targetState`:
@@ -52,8 +53,8 @@ Session holds advanced; full update(t) kernel reaffirmed at STAGE-895 from conne
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-10-26 23:07 CDT)
-Full kernel pin reaffirmed from current connecting chat at STAGE-895. Prior holds preserved. Living path continues enhancements. Next compiled: residual certificates (started), WebGPU path sketch.
+## Sibling Continuity Note (2026-11-01 23:09 CDT)
+Full kernel pin reaffirmed from current connecting chat at STAGE-1004 (full source) and STAGE-1005 (four-case sole dispatcher) in gaia-visualizer. Prior holds preserved. Living path continues enhancements. Next compiled: residual history, WebGPU path sketch, structured targetState schema.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode path).
@@ -61,7 +62,7 @@ Full kernel pin reaffirmed from current connecting chat at STAGE-895. Prior hold
 - Visual state remains stable under gravityPull in [0.2, 3.0].
 - Module is referenced from ADAM_CORE and survives repository advancement workflows.
 - sessionMode reproduces exact session paste formulas for verification.
-- Residual certificate reports mean distance to ideal surface.
+- Residual certificate reports mean distance to ideal surface; recent mean available for stability.
 
 ## Immediate Next Action
-Continue waterfall. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop. Current chat paste of update(t) pinned at STAGE-895.
+Continue waterfall. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop. Current chat paste of update(t) pinned at STAGE-1004/1005.
