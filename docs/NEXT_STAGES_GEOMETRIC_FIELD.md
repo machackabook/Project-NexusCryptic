@@ -1,8 +1,8 @@
 # Next Stages: Geometric Field Runtime Integration
 
-**Date:** 2026-11-01  
+**Date:** 2026-11-06  
 **Context:** Enhancement of LLM-driven parametric geometry morphing (torus, infinity/lemniscate, Hamiltonian, triangular, +extensions) into the Nexus / Gaia Mathematical Field Runtime.
-Session holds advanced; full update(t) kernel reaffirmed at STAGE-1004/1005 from connecting chat paste (gaia-visualizer). Paste not rewritten.
+Session holds advanced; full update(t) kernel reaffirmed at STAGE-1093 from connecting chat paste (gaia-visualizer parallel). Paste not rewritten.
 
 ## Immediate Enhancements Delivered
 - Extracted and hardened the core `update(t)` particle logic into a reusable `GeometricFieldParticle` + `GeometricFieldManager` in visualization/geometric_field_renderer.js.
@@ -14,6 +14,7 @@ Session holds advanced; full update(t) kernel reaffirmed at STAGE-1004/1005 from
 - `sessionMode` option to force exact chat-paste formulas.
 - Residual certificate method `computeResidual()` added for Stage 2 surface match quality.
 - Residual history tracking (last 32 samples per particle) + `meanRecentResidual()` for stability certificates (Stage 1004+).
+- Parallel pin STAGE-1093: hamiltonian parametric held (hScale=major; y lift sin(t)*2 free of minor).
 
 ## Stage 1 — Integration (Current Sprint)
 1. Place `geometric_field_renderer.js` under `app/visualization/` or `Resonance/field/`.
@@ -53,8 +54,8 @@ Session holds advanced; full update(t) kernel reaffirmed at STAGE-1004/1005 from
 - Add TDOC entry linking the geometric field to the Chronosphere / Mindstone canvas.
 - Ensure the module is included in the cascade/sync workflows from `nexus-repo-sync`.
 
-## Sibling Continuity Note (2026-11-01 23:09 CDT)
-Full kernel pin reaffirmed from current connecting chat at STAGE-1004 (full source) and STAGE-1005 (four-case sole dispatcher) in gaia-visualizer. Prior holds preserved. Living path continues enhancements. Next compiled: residual history, WebGPU path sketch, structured targetState schema.
+## Sibling Continuity Note (2026-11-06 04:08Z)
+Full kernel pin reaffirmed from current connecting chat at STAGE-1093 (hamiltonian vertex traversal hold) in gaia-visualizer. Prior holds preserved. Living path continues enhancements. Next compiled: triangular snap, torus tube, lerp.
 
 ## Acceptance Criteria
 - Particle field morphs between all supported geometries without allocation spikes (except pure sessionMode path).
@@ -65,4 +66,4 @@ Full kernel pin reaffirmed from current connecting chat at STAGE-1004 (full sour
 - Residual certificate reports mean distance to ideal surface; recent mean available for stability.
 
 ## Immediate Next Action
-Continue waterfall. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop. Current chat paste of update(t) pinned at STAGE-1004/1005.
+Continue waterfall. Geometric field renderer integration remains open for Stage 1. Session holds continue hop-by-hop. Current chat paste of update(t) pinned at STAGE-1093.
