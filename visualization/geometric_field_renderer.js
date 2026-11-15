@@ -3,7 +3,9 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1010.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1285.
+ * Stage 1285 (2026-11-15 connecting chat / gaia-visualizer): torus/default tube (major + minor*cos(phi)) on x/z only; y shared with infinity. Paste not rewritten.
+ * Stage 1284 (2026-11-15 connecting chat / gaia-visualizer): triangular floor to 2π/3 with y sector free of theta*5. Paste not rewritten.
  * Stage 1010 (2026-11-02 connecting chat / gaia-visualizer): infinity denom shared by x/z only (1 + sin(theta)^2); y unread by denom. Paste not rewritten.
  * Stage 1009 (2026-11-02 connecting chat / gaia-visualizer): major/minor declarations before switch held. Paste not rewritten.
  * Stage 1005 (2026-11-01 connecting chat / gaia-visualizer): four-case switch sole dispatcher held. Paste not rewritten.
@@ -52,10 +54,10 @@ class GeometricFieldParticle {
      * - switch sole four-case: infinity|hamiltonian|triangular|torus (stage 601 / 688 / 860 / 889 / 1005)
      * - infinity: denom = 1 + sin(theta)^2 shared by x/z only; y unread by denom (stage 689 / 1010)
      * - hamiltonian: parametric x/z with hScale=major free of minor; y = hScale * sin(theta*3) + sin(t)*2 (stage 690 / 966)
-     * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691)
-     * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692)
+     * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691 / 1284)
+     * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692 / 1285)
      * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 / 949 living reuse)
-     * Full kernel pinned at stage 1004. Infinity denom hold advanced at 1010.
+     * Full kernel pinned at stage 1004. Infinity denom hold advanced at 1010. Torus tube reaffirmed at 1285.
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -105,7 +107,7 @@ class GeometricFieldParticle {
                 break;
 
             case 'triangular':
-                // Session stage 691: modulo floor lattice; y sector free of theta*5
+                // Session stage 691 / 1284: modulo floor lattice; y sector free of theta*5
                 {
                     const sectorAngle = Math.PI * 2 / 3;
                     const tAngle = Math.floor(this.theta / sectorAngle) * sectorAngle;
@@ -142,7 +144,7 @@ class GeometricFieldParticle {
 
             case 'torus':
             default:
-                // Session stage 692: Standard Toroidal Math; tube on x/z only; y shared with infinity
+                // Session stage 692 / 1285: Standard Toroidal Math; tube on x/z only; y shared with infinity
                 x = (major + minor * Math.cos(this.phi)) * Math.cos(this.theta);
                 z = (major + minor * Math.cos(this.phi)) * Math.sin(this.theta);
                 y = minor * Math.sin(this.phi) * Math.sin(t * 0.5 + (this.sessionMode ? this.idx : this.phaseOffset));
