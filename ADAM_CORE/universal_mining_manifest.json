@@ -1,0 +1,61 @@
+{
+  "schema": "cryptic.adam.universal-mining.v1",
+  "project_title": "CRYPTIC",
+  "version": "1.0.0",
+  "status": "integration_contract",
+  "domains": [
+    "knowledge",
+    "repository",
+    "data",
+    "digital_asset",
+    "computational",
+    "infrastructure"
+  ],
+  "lifecycle": [
+    "discover",
+    "capture_provenance",
+    "normalize",
+    "hash",
+    "correlate",
+    "propose",
+    "validate",
+    "append_receipt",
+    "promote",
+    "distribute"
+  ],
+  "evidence_states": [
+    "observed",
+    "correlated",
+    "verified",
+    "rejected"
+  ],
+  "preservation": {
+    "delete_existing_artifacts": false,
+    "rewrite_history": false,
+    "discard_duplicate_observations": false,
+    "preserve_divergent_branches": true,
+    "synthesize_as_new_artifact": true
+  },
+  "digital_asset_policy": {
+    "read_only_default": true,
+    "allow_private_key_collection": false,
+    "allow_seed_phrase_collection": false,
+    "allow_unauthorized_wallet_unlock": false,
+    "allow_signing": false,
+    "allow_transfer": false,
+    "inactivity_implies_abandonment": false
+  },
+  "adam_gates": [
+    "observe",
+    "propose",
+    "validate",
+    "promote"
+  ],
+  "integration_targets": [
+    "Azazeleous/CRYPTIC",
+    "machackabook/Cryptic",
+    "machackabook/Project-NexusCryptic",
+    "machackabook/NEXUS-SENTINEL-LEDGER",
+    "machackabook/Gaia-The-Nexus-Generation"
+  ]
+}

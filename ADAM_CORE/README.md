@@ -113,3 +113,10 @@ The renderer and solver are consumers/producers of the same declarative field st
 ## Current state
 
 This core was created from the current recovery conversation and connected GitHub/project evidence on 2026-08-18. It is intentionally additive and suitable for later branch-by-branch reconciliation.
+
+
+## CRYPTIC Universal Mining Integration
+
+The six-domain discovery contract is now documented in `UNIVERSAL_MINING_INTEGRATION.md`, with its machine-readable policy in `universal_mining_manifest.json` and Braille identity summary in `UNIVERSAL_MINING_BRAILLE.txt`.
+
+ADAM remains the admission authority: Observe → Propose → Validate → Promote. Mining observations are preserved append-only; exact duplicates retain separate observation provenance, divergent branches remain addressable, and synthesized artifacts link to their parents. Digital-asset discovery is read-only and does not grant wallet ownership or transfer authority.
