@@ -1,0 +1,58 @@
+name: CRYPTIC v6.0.1 DEV APK
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/cryptic-routing-table-v5-5
+    paths:
+      - 'cryptic-communications/routing-table/v6.0.1/**'
+      - '.github/workflows/cryptic-dev-apk.yml'
+  pull_request:
+    paths:
+      - 'cryptic-communications/routing-table/v6.0.1/**'
+      - '.github/workflows/cryptic-dev-apk.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cryptic-debug-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate TDOC tests and metadata
+        working-directory: cryptic-communications/routing-table/v6.0.1
+        run: python3 -m unittest discover -s tests -v
+  debug-apk:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install explicitly pinned Android platform
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile development debug APK
+        working-directory: cryptic-communications/routing-table/v6.0.1/android
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Publish development APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cryptic-bridge-v6.0.1-debug-apk
+          path: cryptic-communications/routing-table/v6.0.1/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

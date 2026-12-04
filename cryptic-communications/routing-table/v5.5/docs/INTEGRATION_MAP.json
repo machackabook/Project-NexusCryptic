@@ -1,0 +1,21 @@
+{
+  "schema": "cryptic.integration.map.v5.5",
+  "release": "5.5",
+  "project": "machackabook/Project-NexusCryptic",
+  "strategy": "additive_preserve_and_bridge",
+  "anchor_paths": {
+    "adam": "ADAM_CORE/README.md",
+    "recovery": "ADAM_CORE/RECOVERY_ANCHORS.md",
+    "engram": "app/storage/gemini.md",
+    "synapse": "synapse_core.js",
+    "chimera": "launch_chimera.sh"
+  },
+  "runtime_roles": {
+    "chromebook": ["chromeos_files", "drive_offline", "quick_share", "browser_workspace", "optional_termux"],
+    "samsung": ["termux", "tailscale_android", "quick_share", "drive_offline"],
+    "home": ["optional_relay", "lan_image_service_disabled_by_default"]
+  },
+  "data_types": ["status", "artifact", "note", "speech", "midi", "ota_manifest", "imaging_manifest"],
+  "no_automatic_actions": ["privilege_escalation", "raw_shell", "wireless_adb", "pxe_flash", "enclave_mount", "external_ai_root_access"],
+  "promotion_requires": ["identity", "verified_transport", "artifact_digest", "ledger_receipt", "explicit_approval"]
+}
