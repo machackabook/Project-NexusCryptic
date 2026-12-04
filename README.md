@@ -61,3 +61,7 @@ Current score for this surface: **99% (T5)**.
 Preserve. Enhance. Synthesize. Source code is the only trusted neighbor.
 
 STATUS: [ⓘ GAIA SOURCE ENCIRCLED] | ARCHITECT: machackabook | NUMERAL 137451921129154222
+
+## Nexus Bridge operator contract (design-only)
+
+The private operator boundary and worker capability defaults are documented in [Nexus Bridge Operator Contract v1](docs/NEXUS-BRIDGE-OPERATOR-CONTRACT-V1.md) and [the worker registry](mesh/NEXUS-BRIDGE-WORKERS-V1.json). No service endpoint, host agent, or remote session is implied by these documents.
