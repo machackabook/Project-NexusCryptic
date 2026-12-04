@@ -1,0 +1,47 @@
+{
+  "schema": "NEXUS-BRIDGE-WORKERS/1",
+  "protocol": "NEXUS-BRIDGE/1",
+  "status": "design-only",
+  "policy_mode": "audit-first-gated-evolution",
+  "default_decision": "deny",
+  "workers": [
+    {
+      "id": "chatgpt-analysis",
+      "role": "reasoning-and-planning",
+      "default_capabilities": ["task.read", "artifact.read"],
+      "forbidden_by_default": ["host.exec", "desktop.input.inject", "network.admin", "credential.read", "repo.merge", "deploy.production"]
+    },
+    {
+      "id": "codex-repository",
+      "role": "isolated-repository-development",
+      "default_capabilities": ["repo.read", "repo.branch.create", "repo.file.write", "repo.test", "repo.pr.create"],
+      "constraints": ["task-branch-only", "isolated-workspace", "draft-pr-only", "no-self-merge", "no-production-deploy"]
+    },
+    {
+      "id": "chrome-browser",
+      "role": "allowlisted-browser-automation",
+      "default_capabilities": ["browser.navigate", "browser.capture"],
+      "constraints": ["dedicated-profile", "origin-allowlist", "no-cookie-export", "consequential-action-approval"]
+    },
+    {
+      "id": "authorized-desktop-host",
+      "role": "visible-operator-approved-desktop-session",
+      "default_capabilities": [],
+      "constraints": ["enrolled-device", "visible-session", "local-stop-control", "capture-and-input-separated", "short-ttl"]
+    },
+    {
+      "id": "webrtc-media",
+      "role": "authenticated-realtime-media-and-data-transport",
+      "default_capabilities": [],
+      "constraints": ["wss-signaling", "dtls-srtp", "ephemeral-turn-credentials", "stun-is-discovery-only", "no-plaintext-fallback"]
+    }
+  ],
+  "promotion": ["OBSERVE", "PROPOSE", "VALIDATE", "PROMOTE"],
+  "receipt": {
+    "required": true,
+    "hash": "SHA-256",
+    "signature": "Ed25519-or-approved-provider",
+    "independent_checkpoint": true
+  },
+  "secrets_policy": "never-commit"
+}
