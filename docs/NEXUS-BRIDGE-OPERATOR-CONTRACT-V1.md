@@ -115,3 +115,11 @@ Revoke on operator stop, device loss, policy change, worker disconnect, origin c
 - **G6 Production:** independent review, multi-host tests, key rotation, outage/recovery, cost limits, signed evidence.
 
 Promotion follows `ORCHBENCH → LIVE_EXECUTION → ADAM_PROOF_GATES → PRODUCTION_VERIFIED → ARCHBENCHSHOP`. No gate is inferred from a successful earlier stage.
+
+## Standards references
+
+- [RFC 8445 — ICE](https://www.rfc-editor.org/rfc/rfc8445.html)
+- [RFC 8489 — STUN](https://www.rfc-editor.org/rfc/rfc8489.html)
+- [RFC 8656 — TURN](https://www.rfc-editor.org/rfc/rfc8656.html)
+- [RFC 8835 — WebRTC transports](https://www.rfc-editor.org/rfc/rfc8835.html)
+- [MDN — getDisplayMedia()](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia)
