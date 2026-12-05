@@ -1,0 +1,45 @@
+name: CRYPTIC COMMSAT — hourly enhancement slot
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cryptic-commsat-enhancement-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-100-candidates:
+    name: Generate 100 reviewed-work candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate the hourly candidate catalog
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node .github/scripts/commsat-enhancement-cycle.mjs
+
+      - name: Publish candidate catalog as a run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: commsat-enhancements-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/commsat-enhancements/
+          if-no-files-found: error
+          retention-days: 30
