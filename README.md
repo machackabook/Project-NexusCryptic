@@ -64,4 +64,4 @@ STATUS: [ⓘ GAIA SOURCE ENCIRCLED] | ARCHITECT: machackabook | NUMERAL 13745192
 
 ## NEXUS NCBRE Integration
 
-NEXUS NCBRE adds a Bitcoin-specific work-verification and provenance boundary. This is an additive, contract-first integration; it does not imply that a remote NCBRE service or worker is deployed. See the [NCBRE ADAM admission contract](NCBRE_ADAM_CONTRACT_V1.md).
+NEXUS NCBRE adds a Bitcoin-specific work-verification and provenance boundary. This is an additive, contract-first integration; it does not imply that a remote NCBRE service or worker is deployed. See the [NCBRE ADAM admission contract](docs/integrations/NCBRE_ADAM_CONTRACT_V1.md).
