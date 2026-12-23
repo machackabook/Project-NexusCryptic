@@ -3,7 +3,8 @@
  * LLM-driven parametric geometry morphing for Mathematical Field Runtime
  * Supports torus, lemniscate (infinity), Hamiltonian spherical, triangular lattice,
  * and extended forms. Integrates with gravityPull, toroidalWeave, and targetState.
- * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1285.
+ * Session pin (beec41f1): exact formulas held in comments for stage holds 631-1285+.
+ * Stage 1632 (2026-12-23 connecting chat / gaia-visualizer): adaptive metrics surface continuation. Residual history variance refined. Paste not rewritten.
  * Stage 1285 (2026-11-15 connecting chat / gaia-visualizer): torus/default tube (major + minor*cos(phi)) on x/z only; y shared with infinity. Paste not rewritten.
  * Stage 1284 (2026-11-15 connecting chat / gaia-visualizer): triangular floor to 2π/3 with y sector free of theta*5. Paste not rewritten.
  * Stage 1010 (2026-11-02 connecting chat / gaia-visualizer): infinity denom shared by x/z only (1 + sin(theta)^2); y unread by denom. Paste not rewritten.
@@ -57,7 +58,7 @@ class GeometricFieldParticle {
      * - triangular: tAngle = floor(theta / (2π/3)) * (2π/3); y sector (idx%3-1)*major*0.5 free of theta*5 (stage 691 / 1284)
      * - torus: (major + minor*cos(phi)) on x/z only; y shared with infinity (stage 692 / 1285)
      * - lerp: new THREE.Vector3(x,y,z) alpha 0.05 in sessionMode (stage 637 / 846 / 949 living reuse)
-     * Full kernel pinned at stage 1004. Infinity denom hold advanced at 1010. Torus tube reaffirmed at 1285.
+     * Full kernel pinned at stage 1004. Infinity denom hold advanced at 1010. Torus tube reaffirmed at 1285. Adaptive metrics at 1632.
      * @param {number} t - Global time
      * @param {object} state - Shared state {gravityPull, toroidalWeave, ...}
      * @param {object} targetState - LLM-controlled {geometry: 'torus'|'infinity'|'hamiltonian'|'triangular'|...}
@@ -180,7 +181,7 @@ class GeometricFieldParticle {
         // Store last ideal for residual (Stage 895)
         this.lastIdeal = { x, y, z };
 
-        // Enhancement (Stage 1004+): track residual history (max 32 samples)
+        // Enhancement (Stage 1004+ / 1632): track residual history (max 32 samples) with adaptive metrics
         const res = this.computeResidual();
         if (Number.isFinite(res)) {
             this.residualHistory.push(res);
@@ -208,6 +209,17 @@ class GeometricFieldParticle {
     meanRecentResidual() {
         if (!this.residualHistory.length) return this.computeResidual();
         return this.residualHistory.reduce((a, b) => a + b, 0) / this.residualHistory.length;
+    }
+
+    /**
+     * Variance of recent residuals (Stage 1632 adaptive metrics surface).
+     * @returns {number}
+     */
+    residualVariance() {
+        if (this.residualHistory.length < 2) return 0;
+        const mean = this.meanRecentResidual();
+        const sqDiffs = this.residualHistory.map(r => (r - mean) ** 2);
+        return sqDiffs.reduce((a, b) => a + b, 0) / this.residualHistory.length;
     }
 }
 
@@ -294,6 +306,19 @@ class GeometricFieldManager {
         let sum = 0;
         for (const p of this.particles) {
             sum += p.meanRecentResidual();
+        }
+        return sum / this.particles.length;
+    }
+
+    /**
+     * Mean residual variance across particles (Stage 1632 adaptive metrics).
+     * @returns {number}
+     */
+    meanResidualVariance() {
+        if (!this.particles.length) return 0;
+        let sum = 0;
+        for (const p of this.particles) {
+            sum += p.residualVariance();
         }
         return sum / this.particles.length;
     }
