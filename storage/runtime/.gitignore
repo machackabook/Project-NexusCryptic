@@ -1,0 +1,3 @@
+# Runtime sparsebundle and mounted-volume data are local-only.
+*
+!.gitignore
