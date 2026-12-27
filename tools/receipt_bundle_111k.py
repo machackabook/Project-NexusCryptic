@@ -58,8 +58,8 @@ def verify_connected_mining_block(block_hash: str, payout_address: str) -> dict:
     chain = run_cli("getblockchaininfo")
     if chain.get("initialblockdownload") is True:
         raise RuntimeError("Bitcoin Core is still in initial block download")
-    if chain.get("blocks") != chain.get("headers"):
-        raise RuntimeError("Bitcoin Core is not caught up to its known headers")
+    if float(chain.get("verificationprogress", 0.0)) < 0.999:
+        raise RuntimeError("Bitcoin Core verification progress is below 99.9%")
 
     header = run_cli("getblockheader", block_hash.lower(), "true")
     if header.get("hash", "").lower() != block_hash.lower():
@@ -106,7 +106,7 @@ def merkle_postorder(leaves: list[bytes]) -> tuple[list[bytes], bytes]:
         split = 1 << ((len(items) - 1).bit_length() - 1)
         left = build(items[:split])
         right = build(items[split:])
-        parent = hashlib.blake2b(left + right, digest_size=32).digest()
+        parent = hashlib.blake2b(b"\\x01" + left + right, digest_size=32).digest()
         nodes.append(parent)
         return parent
 
@@ -160,7 +160,7 @@ def initialize_bundle(root: Path, block: dict) -> Path:
             for index in range(SLOTS):
                 lane = index % 4
                 leaf = hashlib.blake2b(
-                    b"NEXUS-PENDING-V1" + index.to_bytes(8, "big") + seed,
+                    b"\\x00NEXUS-PENDING-V1" + index.to_bytes(8, "big") + seed,
                     digest_size=32,
                 ).digest()
                 leaves.append(leaf)
@@ -225,12 +225,6 @@ def initialize_bundle(root: Path, block: dict) -> Path:
         manifest_path = mountpoint / "manifest.json"
         write_all(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode())
 
-        for name in ("receipts.bin", "merkle_nodes.blake2b256", "recovery.journal", "manifest.json"):
-            fd = os.open(mountpoint / name, os.O_RDONLY)
-            try:
-                os.fsync(fd)
-            finally:
-                os.close(fd)
         return bundle
     except Exception:
         if attached:
